@@ -1,0 +1,133 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "empty01",
+            "title": "Every visible comment is deleted or empty",
+            "selftext": "There is nothing substantive in the comment section.",
+            "author": "empty_author",
+            "created_utc": 1704000000,
+            "score": 5,
+            "permalink": "/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/",
+            "subreddit": "test",
+            "subreddit_subscribers": 1000,
+            "upvote_ratio": 0.5,
+            "over_18": false,
+            "locked": false,
+            "stickied": false,
+            "link_flair_text": null,
+            "is_self": true,
+            "num_comments": 6,
+            "url": "https://www.reddit.com/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/",
+            "domain": "self.test"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "e1",
+            "parent_id": "t3_empty01",
+            "body": "[deleted]",
+            "author": "[deleted]",
+            "created_utc": 1704000100,
+            "score": null,
+            "permalink": "/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/e1/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "e2",
+            "parent_id": "t3_empty01",
+            "body": "[removed]",
+            "author": "moderator",
+            "created_utc": 1704000200,
+            "score": 0,
+            "permalink": "/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/e2/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "e3",
+            "parent_id": "t3_empty01",
+            "body": "",
+            "author": "empty_commenter",
+            "created_utc": 1704000300,
+            "score": 1,
+            "permalink": "/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/e3/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "e4",
+            "parent_id": "t3_empty01",
+            "body": "   \n\t  ",
+            "author": "whitespace_commenter",
+            "created_utc": 1704000400,
+            "score": 1,
+            "permalink": "/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/e4/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "e5",
+            "parent_id": "t3_empty01",
+            "body": "Thanks",
+            "author": "short_commenter",
+            "created_utc": 1704000500,
+            "score": 9,
+            "permalink": "/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/e5/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "e6",
+            "parent_id": "t3_empty01",
+            "body": "OK",
+            "author": "short_commenter_two",
+            "created_utc": 1704000600,
+            "score": 2,
+            "permalink": "/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty/e6/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        }
+      ]
+    }
+  }
+]

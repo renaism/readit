@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "long001",
+            "title": "A very long original post",
+            "selftext": "Paragraph 1: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/1) so formatting survives normalization.\n\nParagraph 2: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/2) so formatting survives normalization.\n\nParagraph 3: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/3) so formatting survives normalization.\n\nParagraph 4: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/4) so formatting survives normalization.\n\nParagraph 5: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/5) so formatting survives normalization.\n\nParagraph 6: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/6) so formatting survives normalization.\n\nParagraph 7: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/7) so formatting survives normalization.\n\nParagraph 8: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/8) so formatting survives normalization.\n\nParagraph 9: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/9) so formatting survives normalization.\n\nParagraph 10: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/10) so formatting survives normalization.\n\nParagraph 11: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/11) so formatting survives normalization.\n\nParagraph 12: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/12) so formatting survives normalization.\n\nParagraph 13: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/13) so formatting survives normalization.\n\nParagraph 14: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/14) so formatting survives normalization.\n\nParagraph 15: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/15) so formatting survives normalization.\n\nParagraph 16: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/16) so formatting survives normalization.\n\nParagraph 17: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/17) so formatting survives normalization.\n\nParagraph 18: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/18) so formatting survives normalization.\n\nParagraph 19: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/19) so formatting survives normalization.\n\nParagraph 20: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/20) so formatting survives normalization.",
+            "author": "long_writer",
+            "created_utc": 1707000000,
+            "score": 220,
+            "permalink": "/r/test/comments/long001/a_very_long_original_post/",
+            "subreddit": "test",
+            "subreddit_subscribers": 1000,
+            "upvote_ratio": 0.82,
+            "over_18": false,
+            "locked": false,
+            "stickied": false,
+            "link_flair_text": "Long read",
+            "is_self": true,
+            "num_comments": 1,
+            "url": "https://www.reddit.com/r/test/comments/long001/a_very_long_original_post/",
+            "domain": "self.test"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "long_c1",
+            "parent_id": "t3_long001",
+            "body": "A concise reply to a very long post.",
+            "author": "concise_reader",
+            "created_utc": 1707000100,
+            "score": 11,
+            "permalink": "/r/test/comments/long001/a_very_long_original_post/long_c1/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        }
+      ]
+    }
+  }
+]

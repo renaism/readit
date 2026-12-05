@@ -1,3 +1,4 @@
+import { redditAdapter } from './reddit';
 import type { SiteAdapter } from './types';
 
 /**
@@ -40,8 +41,8 @@ export class AdapterRegistry {
 /** Alias matching the milestone's `Registry` contract. */
 export { AdapterRegistry as Registry };
 
-/** The application-wide registry. M0 ships with no site adapters yet. */
-export const registry = new AdapterRegistry();
+/** The application-wide registry, pre-populated with every supported site. */
+export const registry = new AdapterRegistry().register(redditAdapter);
 
 export function detectAdapter(url: URL): SiteAdapter | null {
   return registry.detect(url);

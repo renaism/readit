@@ -1,0 +1,33 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "mal01",
+            "title": "A post with almost every field missing"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "mal_c1"
+          }
+        },
+        {
+          "kind": "more",
+          "data": {}
+        }
+      ]
+    }
+  }
+]

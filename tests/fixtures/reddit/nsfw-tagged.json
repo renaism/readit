@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "nsfw01",
+            "title": "An adults-only discussion",
+            "selftext": "This post is tagged NSFW so the UI can warn before sending it anywhere.",
+            "author": "nsfw_author",
+            "created_utc": 1705000000,
+            "score": 77,
+            "permalink": "/r/test/comments/nsfw01/an_adults_only_discussion/",
+            "subreddit": "test",
+            "subreddit_subscribers": 1000,
+            "upvote_ratio": 0.7,
+            "over_18": true,
+            "locked": false,
+            "stickied": false,
+            "link_flair_text": "NSFW",
+            "is_self": true,
+            "num_comments": 1,
+            "url": "https://www.reddit.com/r/test/comments/nsfw01/an_adults_only_discussion/",
+            "domain": "self.test"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "nsfw_c1",
+            "parent_id": "t3_nsfw01",
+            "body": "A measured reply that stays within the community rules.",
+            "author": "careful_reader",
+            "created_utc": 1705000100,
+            "score": 15,
+            "permalink": "/r/test/comments/nsfw01/an_adults_only_discussion/nsfw_c1/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        }
+      ]
+    }
+  }
+]

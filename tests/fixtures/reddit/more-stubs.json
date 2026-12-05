@@ -1,0 +1,112 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "morestub",
+            "title": "A thread with comments that were not loaded",
+            "selftext": "Reddit sometimes returns `more` stubs instead of every comment.",
+            "author": "stub_author",
+            "created_utc": 1703000000,
+            "score": 300,
+            "permalink": "/r/test/comments/morestub/a_thread_with_comments_that_were_not_loaded/",
+            "subreddit": "test",
+            "subreddit_subscribers": 1000,
+            "upvote_ratio": 0.9,
+            "over_18": false,
+            "locked": false,
+            "stickied": false,
+            "link_flair_text": null,
+            "is_self": true,
+            "num_comments": 30,
+            "url": "https://www.reddit.com/r/test/comments/morestub/a_thread_with_comments_that_were_not_loaded/",
+            "domain": "self.test"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "m1",
+            "parent_id": "t3_morestub",
+            "body": "A loaded comment whose replies include another `more` stub.",
+            "author": "loaded_commenter",
+            "created_utc": 1703000100,
+            "score": 50,
+            "permalink": "/r/test/comments/morestub/a_thread_with_comments_that_were_not_loaded/m1/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": {
+              "kind": "Listing",
+              "data": {
+                "children": [
+                  {
+                    "kind": "t1",
+                    "data": {
+                      "id": "m1r1",
+                      "parent_id": "t1_m1",
+                      "body": "A reply that was loaded normally.",
+                      "author": "reply_person",
+                      "created_utc": 1703000200,
+                      "score": 20,
+                      "permalink": "/r/test/comments/morestub/a_thread_with_comments_that_were_not_loaded/m1r1/",
+                      "is_submitter": false,
+                      "depth": 2,
+                      "replies": ""
+                    }
+                  },
+                  {
+                    "kind": "more",
+                    "data": {
+                      "id": "more_nested",
+                      "parent_id": "t1_m1",
+                      "depth": 2,
+                      "children": ["d", "e"]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "more",
+          "data": {
+            "id": "more1",
+            "parent_id": "t3_morestub",
+            "depth": 1,
+            "children": ["a", "b", "c"]
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "m2",
+            "parent_id": "t3_morestub",
+            "body": "Another fully loaded top-level comment.",
+            "author": "second_commenter",
+            "created_utc": 1703000300,
+            "score": 10,
+            "permalink": "/r/test/comments/morestub/a_thread_with_comments_that_were_not_loaded/m2/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        }
+      ]
+    }
+  }
+]

@@ -6,18 +6,24 @@ import {
 } from 'wxt/utils/content-script-ui/shadow-root';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { detectAdapter } from '@/adapters/registry';
+import type { NormalizedThread } from '@/adapters/types';
 import { isOpenOverlayMessage } from '@/lib/messaging';
 import { Overlay } from '@/ui/Overlay';
 import { showToast } from '@/ui/toast';
 
 type OverlayUi = ShadowRootContentScriptUi<Root>;
 
-/**
- * M0 has no registered adapters, so dev builds use the Reddit post URL shape
- * to decide whether to demonstrate the scaffold overlay.
- */
-function isRedditThreadPath(url: URL): boolean {
-  return /^\/r\/[^/]+\/comments\/[^/]+(?:\/|$)/.test(url.pathname);
+interface OverlayState {
+  status?: string;
+  thread?: NormalizedThread;
+  error?: string;
+}
+
+function describeError(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return 'ReadIt could not read this thread.';
 }
 
 export default defineContentScript({
@@ -28,13 +34,29 @@ export default defineContentScript({
   async main(ctx) {
     let ui: OverlayUi | null = null;
     let opening = false;
+    let abortController: AbortController | null = null;
+    let state: OverlayState = {};
+
+    const handleContinue = () => {
+      // M2/M3 will replace this with context preparation and generation.
+      console.info('[ReadIt] Continue requested (context pipeline arrives in M2)');
+      showToast('ReadIt: generation will be wired up in M2/M3');
+    };
 
     const closeOverlay = () => {
+      abortController?.abort();
+      abortController = null;
       ui?.remove();
       ui = null;
     };
 
-    const openOverlay = async (status?: string) => {
+    const renderOverlay = () => {
+      ui?.mounted?.render(
+        <Overlay onClose={closeOverlay} onContinue={handleContinue} {...state} />,
+      );
+    };
+
+    const openOverlay = async () => {
       if (ui || opening || ctx.isInvalid) {
         return;
       }
@@ -50,7 +72,7 @@ export default defineContentScript({
           mode: 'closed',
           onMount: (container) => {
             const root = createRoot(container);
-            root.render(<Overlay onClose={closeOverlay} status={status} />);
+            root.render(<Overlay onClose={closeOverlay} onContinue={handleContinue} {...state} />);
             return root;
           },
           onRemove: (root) => {
@@ -60,6 +82,8 @@ export default defineContentScript({
 
         created.mount();
         ui = created;
+        // State may have changed while the shadow root was being created.
+        renderOverlay();
       } catch (error) {
         console.error('[ReadIt] Failed to open overlay', error);
         showToast('ReadIt: failed to open overlay');
@@ -68,32 +92,53 @@ export default defineContentScript({
       }
     };
 
-    const toggleOverlay = async (status?: string) => {
+    const handleAction = async () => {
       if (ui) {
         closeOverlay();
         return;
       }
-      await openOverlay(status);
-    };
 
-    const handleAction = async () => {
       const url = new URL(location.href);
       const adapter = detectAdapter(url);
-
-      if (adapter) {
-        // Later milestones will fetch and normalize the thread here. M0 only
-        // proves that detection works and does not open the overlay yet.
-        console.info(`[ReadIt] Adapter detected: ${adapter.id}`);
+      if (!adapter) {
+        console.info('[ReadIt] No adapter registered for this page:', location.href);
+        showToast('ReadIt: unsupported page');
         return;
       }
 
-      console.info('[ReadIt] No adapter registered for this page:', location.href);
-      showToast('ReadIt: unsupported page');
+      state = { status: 'Fetching thread…' };
+      await openOverlay();
+      if (!ui) {
+        return;
+      }
 
-      // During development there are no adapters yet, so open the scaffold
-      // overlay on thread-shaped URLs to verify injection and closing.
-      if (import.meta.env.DEV && isRedditThreadPath(url)) {
-        await toggleOverlay('Scaffold overlay (no adapter)');
+      abortController?.abort();
+      const controller = new AbortController();
+      abortController = controller;
+
+      try {
+        const raw = await adapter.fetchThread(url, {
+          signal: controller.signal,
+          origin: url.origin,
+        });
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        const thread = adapter.normalize(raw, url);
+        console.info('[ReadIt] Normalized thread', thread);
+        state = { thread };
+      } catch (error) {
+        if (controller.signal.aborted) {
+          return;
+        }
+        console.error('[ReadIt] Failed to fetch thread', error);
+        state = { error: describeError(error) };
+      } finally {
+        if (abortController === controller) {
+          abortController = null;
+        }
+        renderOverlay();
       }
     };
 
@@ -111,11 +156,12 @@ export default defineContentScript({
 
     // Reddit is a SPA; re-evaluate when the URL changes.
     ctx.addEventListener(window, 'wxt:locationchange', (event) => {
+      closeOverlay();
+      state = {};
       const adapter = detectAdapter(event.newUrl);
       console.debug(
         `[ReadIt] Location changed: ${event.newUrl.href} (${adapter?.id ?? 'no adapter'})`,
       );
-      closeOverlay();
     });
   },
 });

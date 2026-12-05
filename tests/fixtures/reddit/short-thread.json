@@ -1,0 +1,235 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "short01",
+            "title": "What is a small habit that improved your life?",
+            "selftext": "I am looking for tiny habits that made a noticeable difference. Anything counts.",
+            "author": "curious_user",
+            "created_utc": 1700000000,
+            "score": 1234,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/",
+            "subreddit": "AskReddit",
+            "subreddit_subscribers": 45000000,
+            "upvote_ratio": 0.94,
+            "over_18": false,
+            "locked": false,
+            "stickied": false,
+            "link_flair_text": "Discussion",
+            "is_self": true,
+            "num_comments": 12,
+            "url": "https://www.reddit.com/r/AskReddit/comments/short01/what_is_a_small_habit/",
+            "domain": "self.AskReddit"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c1",
+            "parent_id": "t3_short01",
+            "body": "Drinking a glass of water right after waking up.\u200b It sounds trivial, but it makes mornings feel easier.",
+            "author": "well_hydrated",
+            "created_utc": 1700000100,
+            "score": 321,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c1/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c2",
+            "parent_id": "t3_short01",
+            "body": "**Making the bed** every morning. A small win to start the day.",
+            "author": "tidy_person",
+            "created_utc": 1700000200,
+            "score": 210,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c2/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": {
+              "kind": "Listing",
+              "data": {
+                "children": [
+                  {
+                    "kind": "t1",
+                    "data": {
+                      "id": "c2r1",
+                      "parent_id": "t1_c2",
+                      "body": "I started doing this too and it really helps.",
+                      "author": "another_person",
+                      "created_utc": 1700000300,
+                      "score": 40,
+                      "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c2r1/",
+                      "is_submitter": false,
+                      "depth": 2,
+                      "replies": ""
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c3",
+            "parent_id": "t3_short01",
+            "body": "Thanks",
+            "author": "short_reply",
+            "created_utc": 1700000400,
+            "score": 5,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c3/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c4",
+            "parent_id": "t3_short01",
+            "body": "Walking for ten minutes after lunch. It helps my digestion and clears my head.",
+            "author": "lunch_walker",
+            "created_utc": 1700000500,
+            "score": 180,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c4/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c5",
+            "parent_id": "t3_short01",
+            "body": "**Please read the rules before commenting.**",
+            "author": "AutoModerator",
+            "created_utc": 1700000600,
+            "score": 1,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c5/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": {
+              "kind": "Listing",
+              "data": {
+                "children": [
+                  {
+                    "kind": "t1",
+                    "data": {
+                      "id": "c5r1",
+                      "parent_id": "t1_c5",
+                      "body": "The bot's child comment should survive normalization.",
+                      "author": "helpful_human",
+                      "created_utc": 1700000700,
+                      "score": 12,
+                      "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c5r1/",
+                      "is_submitter": false,
+                      "depth": 2,
+                      "replies": ""
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c6",
+            "parent_id": "t3_short01",
+            "body": "Keeping a reusable water bottle on my desk.",
+            "author": "desk_dweller",
+            "created_utc": 1700000800,
+            "score": 150,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c6/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c7",
+            "parent_id": "t3_short01",
+            "body": "Setting out clothes the night before. `const outfit = \"ready\";`",
+            "author": "night_owl",
+            "created_utc": 1700000900,
+            "score": 90,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c7/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c8",
+            "parent_id": "t3_short01",
+            "body": "Using a paper notebook for a quick daily plan.\n\nIt keeps me off my phone.",
+            "author": "paper_fan",
+            "created_utc": 1700001000,
+            "score": 75,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c8/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c9",
+            "parent_id": "t3_short01",
+            "body": "A short walk before breakfast.",
+            "author": "morning_person",
+            "created_utc": 1700001100,
+            "score": 60,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c9/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "c10",
+            "parent_id": "t3_short01",
+            "body": "Turning off notifications during deep work.\n\n\n\nThat one changed everything.",
+            "author": "focus_mode",
+            "created_utc": 1700001200,
+            "score": 130,
+            "permalink": "/r/AskReddit/comments/short01/what_is_a_small_habit/c10/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "cross01",
+            "title": "A link post that points somewhere else",
+            "selftext": "",
+            "author": "link_sharer",
+            "created_utc": 1706000000,
+            "score": 640,
+            "permalink": "/r/test/comments/cross01/a_link_post_that_points_somewhere_else/",
+            "subreddit": "test",
+            "subreddit_subscribers": 1000,
+            "upvote_ratio": 0.88,
+            "over_18": false,
+            "locked": false,
+            "stickied": false,
+            "link_flair_text": "News",
+            "is_self": false,
+            "num_comments": 1,
+            "url": "https://example.com/some-article",
+            "domain": "example.com",
+            "crosspost_parent": "t3_origin01",
+            "crosspost_parent_list": [
+              {
+                "id": "origin01",
+                "title": "The original post"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "cross_c1",
+            "parent_id": "t3_cross01",
+            "body": "The linked article is worth a read before forming an opinion.",
+            "author": "reader_one",
+            "created_utc": 1706000100,
+            "score": 33,
+            "permalink": "/r/test/comments/cross01/a_link_post_that_points_somewhere_else/cross_c1/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        }
+      ]
+    }
+  }
+]

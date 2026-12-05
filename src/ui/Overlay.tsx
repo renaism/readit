@@ -1,14 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { browser } from 'wxt/browser';
+import type { NormalizedThread } from '@/adapters/types';
 import styles from './Overlay.module.css';
 
 export interface OverlayProps {
   onClose: () => void;
-  /** Optional scaffold status, e.g. the detected adapter ID. */
+  /** Progress message shown while the thread is being fetched or parsed. */
   status?: string;
+  /** Normalized thread, shown as a confirmation once parsing succeeds. */
+  thread?: NormalizedThread;
+  /** Human-readable fetch/parse error. */
+  error?: string;
+  onContinue?: () => void;
 }
 
-export function Overlay({ onClose, status }: OverlayProps) {
+export function Overlay({ onClose, status, thread, error, onContinue }: OverlayProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -24,6 +30,9 @@ export function Overlay({ onClose, status }: OverlayProps) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
+
+  const community = thread?.source.community ?? thread?.source.site ?? 'this thread';
+  const commentCount = thread?.comments.length ?? 0;
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: backdrop clicks are a convenience; Escape and the Close button are keyboard-accessible.
@@ -62,8 +71,42 @@ export function Overlay({ onClose, status }: OverlayProps) {
             </button>
           </div>
         </header>
-        <p className={styles.body}>ReadIt</p>
-        {status ? <p className={styles.status}>{status}</p> : null}
+
+        {thread ? (
+          <section className={styles.summary} aria-live="polite">
+            <p className={styles.body}>
+              ReadIt — parsed {commentCount} comment{commentCount === 1 ? '' : 's'} from {community}
+            </p>
+            <p className={styles.threadTitle}>{thread.source.title}</p>
+            {thread.warnings && thread.warnings.length > 0 ? (
+              <ul className={styles.warnings}>
+                {thread.warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            ) : null}
+            {onContinue ? (
+              <div className={styles.actions}>
+                <button type="button" className={styles.primaryButton} onClick={onContinue}>
+                  Continue
+                </button>
+              </div>
+            ) : null}
+          </section>
+        ) : (
+          <p className={styles.body}>ReadIt</p>
+        )}
+
+        {!thread && !error && status ? (
+          <p className={styles.status} aria-live="polite">
+            {status}
+          </p>
+        ) : null}
+        {error ? (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        ) : null}
       </div>
     </div>
   );

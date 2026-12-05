@@ -1,0 +1,145 @@
+[
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t3",
+          "data": {
+            "id": "deleted01",
+            "title": "A thread with deleted parents",
+            "selftext": "Deleted comments can still have surviving children.",
+            "author": "original_author",
+            "created_utc": 1702000000,
+            "score": 42,
+            "permalink": "/r/test/comments/deleted01/a_thread_with_deleted_parents/",
+            "subreddit": "test",
+            "subreddit_subscribers": 1000,
+            "upvote_ratio": 0.8,
+            "over_18": false,
+            "locked": false,
+            "stickied": false,
+            "link_flair_text": null,
+            "is_self": true,
+            "num_comments": 5,
+            "url": "https://www.reddit.com/r/test/comments/deleted01/a_thread_with_deleted_parents/",
+            "domain": "self.test"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Listing",
+    "data": {
+      "after": null,
+      "before": null,
+      "children": [
+        {
+          "kind": "t1",
+          "data": {
+            "id": "d1",
+            "parent_id": "t3_deleted01",
+            "body": "[deleted]",
+            "author": "[deleted]",
+            "created_utc": 1702000100,
+            "score": 0,
+            "permalink": "/r/test/comments/deleted01/a_thread_with_deleted_parents/d1/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": {
+              "kind": "Listing",
+              "data": {
+                "children": [
+                  {
+                    "kind": "t1",
+                    "data": {
+                      "id": "d1c",
+                      "parent_id": "t1_d1",
+                      "body": "A child of a deleted comment survives with its parent link intact.",
+                      "author": "still_here",
+                      "created_utc": 1702000200,
+                      "score": 18,
+                      "permalink": "/r/test/comments/deleted01/a_thread_with_deleted_parents/d1c/",
+                      "is_submitter": false,
+                      "depth": 2,
+                      "replies": ""
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "d2",
+            "parent_id": "t3_deleted01",
+            "body": "[removed]",
+            "author": "some_moderator",
+            "created_utc": 1702000300,
+            "score": 0,
+            "permalink": "/r/test/comments/deleted01/a_thread_with_deleted_parents/d2/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": {
+              "kind": "Listing",
+              "data": {
+                "children": [
+                  {
+                    "kind": "t1",
+                    "data": {
+                      "id": "d2c",
+                      "parent_id": "t1_d2",
+                      "body": "A child of a removed comment is preserved as well.",
+                      "author": "reply_guy",
+                      "created_utc": 1702000400,
+                      "score": 9,
+                      "permalink": "/r/test/comments/deleted01/a_thread_with_deleted_parents/d2c/",
+                      "is_submitter": false,
+                      "depth": 2,
+                      "replies": ""
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "d3",
+            "parent_id": "t3_deleted01",
+            "body": "A normal comment that should be kept verbatim.",
+            "author": "normal_person",
+            "created_utc": 1702000500,
+            "score": 7,
+            "permalink": "/r/test/comments/deleted01/a_thread_with_deleted_parents/d3/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        },
+        {
+          "kind": "t1",
+          "data": {
+            "id": "d4",
+            "parent_id": "t3_deleted01",
+            "body": "[deleted]",
+            "author": "[deleted]",
+            "created_utc": 1702000600,
+            "score": null,
+            "permalink": "/r/test/comments/deleted01/a_thread_with_deleted_parents/d4/",
+            "is_submitter": false,
+            "depth": 1,
+            "replies": ""
+          }
+        }
+      ]
+    }
+  }
+]
