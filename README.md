@@ -52,9 +52,9 @@ Run all three checks (`lint`, `typecheck`, `test`) before committing.
 - **Chrome:** open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and
   select `dist/chrome-mv3/`.
 
-In a dev build, click the ReadIt toolbar icon on any Reddit page (or press `Ctrl+Shift+R` /
-`Cmd+Shift+R`) to open the scaffold overlay. A production build shows a brief toast instead
-until an adapter is registered (M1), because no site adapters ship in M0.
+In a dev build, click the ReadIt toolbar icon on a Reddit thread page (or press `Ctrl+Shift+R` /
+`Cmd+Shift+R`) to open the scaffold overlay. Non-thread Reddit pages and production builds show
+a brief toast instead until an adapter is registered (M1), because no site adapters ship in M0.
 
 ## Architecture
 

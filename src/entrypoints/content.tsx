@@ -12,6 +12,14 @@ import { showToast } from '@/ui/toast';
 
 type OverlayUi = ShadowRootContentScriptUi<Root>;
 
+/**
+ * M0 has no registered adapters, so dev builds use the Reddit post URL shape
+ * to decide whether to demonstrate the scaffold overlay.
+ */
+function isRedditThreadPath(url: URL): boolean {
+  return /^\/r\/[^/]+\/comments\/[^/]+(?:\/|$)/.test(url.pathname);
+}
+
 export default defineContentScript({
   matches: ['*://reddit.com/*', '*://*.reddit.com/*'],
   runAt: 'document_idle',
@@ -69,22 +77,24 @@ export default defineContentScript({
     };
 
     const handleAction = async () => {
-      const adapter = detectAdapter(new URL(location.href));
+      const url = new URL(location.href);
+      const adapter = detectAdapter(url);
 
-      if (!adapter) {
-        console.info('[ReadIt] No adapter registered for this page:', location.href);
-        showToast('ReadIt: unsupported page');
-
-        // During development there are no adapters yet, so open the scaffold
-        // overlay to make it possible to verify injection and closing.
-        if (!import.meta.env.DEV) {
-          return;
-        }
-      } else {
+      if (adapter) {
+        // Later milestones will fetch and normalize the thread here. M0 only
+        // proves that detection works and does not open the overlay yet.
         console.info(`[ReadIt] Adapter detected: ${adapter.id}`);
+        return;
       }
 
-      await toggleOverlay(adapter ? `Adapter: ${adapter.id}` : 'Scaffold overlay (no adapter)');
+      console.info('[ReadIt] No adapter registered for this page:', location.href);
+      showToast('ReadIt: unsupported page');
+
+      // During development there are no adapters yet, so open the scaffold
+      // overlay on thread-shaped URLs to verify injection and closing.
+      if (import.meta.env.DEV && isRedditThreadPath(url)) {
+        await toggleOverlay('Scaffold overlay (no adapter)');
+      }
     };
 
     const handleMessage = (message: unknown) => {
