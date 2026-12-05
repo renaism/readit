@@ -1,6 +1,16 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { OPEN_OVERLAY_MESSAGE } from '@/lib/messaging';
+import { runGeneration } from '@/lib/generation';
+import {
+  GENERATION_PORT_NAME,
+  type GenerationResponse,
+  isCancelRequest,
+  isGenerateRequest,
+  isTestConnectionRequest,
+  OPEN_OVERLAY_MESSAGE,
+} from '@/lib/messaging';
+import { migrateSettings, readSettings } from '@/lib/storage';
+import { testConnection } from '@/pipeline/llm/openai';
 
 async function requestOverlay(tabId: number | undefined): Promise<void> {
   if (tabId === undefined) {
@@ -30,5 +40,101 @@ export default defineBackground(() => {
     void browser.tabs
       .query({ active: true, currentWindow: true })
       .then(([tab]) => requestOverlay(tab?.id));
+  });
+
+  /**
+   * Active generations keyed by request id. A request can be cancelled either
+   * by a `cancel` message or by its port disconnecting.
+   */
+  const controllers = new Map<string, AbortController>();
+
+  const cancelGeneration = (requestId: string): void => {
+    const controller = controllers.get(requestId);
+    if (controller) {
+      controller.abort();
+      controllers.delete(requestId);
+    }
+  };
+
+  // A long-lived port is used instead of one-off messages because a generation
+  // produces many incremental responses. See OVERVIEW §7.3.
+  browser.runtime.onConnect.addListener((port) => {
+    if (port.name !== GENERATION_PORT_NAME) {
+      return;
+    }
+
+    const requestIds = new Set<string>();
+
+    const send = (response: GenerationResponse): void => {
+      try {
+        port.postMessage(response);
+      } catch {
+        // The overlay/port may have closed mid-stream.
+      }
+    };
+
+    port.onMessage.addListener((message: unknown) => {
+      if (isCancelRequest(message)) {
+        cancelGeneration(message.requestId);
+        return;
+      }
+
+      if (!isGenerateRequest(message)) {
+        return;
+      }
+
+      const { requestId } = message;
+      cancelGeneration(requestId);
+
+      const controller = new AbortController();
+      controllers.set(requestId, controller);
+      requestIds.add(requestId);
+
+      void runGeneration(message, controller.signal, {
+        onDelta: (text) => send({ type: 'delta', requestId, text }),
+        onDone: (usage) => send({ type: 'done', requestId, usage }),
+        onError: (code, errorMessage) =>
+          send({ type: 'error', requestId, code, message: errorMessage }),
+      }).finally(() => {
+        requestIds.delete(requestId);
+        if (controllers.get(requestId) === controller) {
+          controllers.delete(requestId);
+        }
+      });
+    });
+
+    port.onDisconnect.addListener(() => {
+      for (const requestId of requestIds) {
+        cancelGeneration(requestId);
+      }
+      requestIds.clear();
+    });
+  });
+
+  browser.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+    if (isCancelRequest(message)) {
+      cancelGeneration(message.requestId);
+      return false;
+    }
+
+    if (isTestConnectionRequest(message)) {
+      void (async () => {
+        try {
+          const settings = message.settings
+            ? migrateSettings(message.settings)
+            : await readSettings();
+          sendResponse(await testConnection(settings));
+        } catch (error) {
+          sendResponse({
+            ok: false,
+            latency: 0,
+            error: error instanceof Error ? error.message : 'The connection test failed.',
+          });
+        }
+      })();
+      return true;
+    }
+
+    return false;
   });
 });
