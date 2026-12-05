@@ -27,6 +27,8 @@ interface CommentData {
   permalink?: string;
   is_submitter?: boolean;
   depth?: number;
+  distinguished?: string | null;
+  collapsed_because_crowd_control?: boolean;
   replies?: unknown;
   children?: string[];
 }
@@ -351,6 +353,12 @@ export function normalizeComments(
     }
     if (isDeleted) {
       node.isDeleted = true;
+    }
+    if (data.distinguished) {
+      node.distinguished = data.distinguished;
+    }
+    if (data.collapsed_because_crowd_control === true) {
+      node.collapsedBecauseCrowdControl = true;
     }
 
     comments.push(node);

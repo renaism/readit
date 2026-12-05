@@ -1,0 +1,430 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`prepareContext: crosspost > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 1,
+      "id": "cross_c1",
+      "parent": "root",
+      "score": 33,
+      "text": "The linked article is worth a read before forming an opinion.",
+    },
+  ],
+  "thread": {
+    "body": "",
+    "community": "r/test",
+    "title": "A link post that points somewhere else",
+    "url": "https://www.reddit.com/r/test/comments/cross01/a_link_post_that_points_somewhere_else",
+  },
+}
+`;
+
+exports[`prepareContext: deleted-comments > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 2,
+      "id": "d1c",
+      "parent": "root",
+      "score": 18,
+      "text": "A child of a deleted comment survives with its parent link intact.",
+    },
+    {
+      "author": "commenter_2",
+      "by_op": false,
+      "depth": 2,
+      "id": "d2c",
+      "parent": "root",
+      "score": 9,
+      "text": "A child of a removed comment is preserved as well.",
+    },
+    {
+      "author": "commenter_3",
+      "by_op": false,
+      "depth": 1,
+      "id": "d3",
+      "parent": "root",
+      "score": 7,
+      "text": "A normal comment that should be kept verbatim.",
+    },
+  ],
+  "thread": {
+    "body": "Deleted comments can still have surviving children.",
+    "community": "r/test",
+    "title": "A thread with deleted parents",
+    "url": "https://www.reddit.com/r/test/comments/deleted01/a_thread_with_deleted_parents",
+  },
+}
+`;
+
+exports[`prepareContext: empty-comments > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [],
+  "thread": {
+    "body": "There is nothing substantive in the comment section.",
+    "community": "r/test",
+    "title": "Every visible comment is deleted or empty",
+    "url": "https://www.reddit.com/r/test/comments/empty01/every_visible_comment_is_deleted_or_empty",
+  },
+}
+`;
+
+exports[`prepareContext: locked-post > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 1,
+      "id": "l1",
+      "parent": "root",
+      "score": 500,
+      "text": "This comment was written before the thread was locked.",
+    },
+  ],
+  "thread": {
+    "body": "The comments below are still worth reading even though the thread is closed.",
+    "community": "r/test",
+    "title": "This thread is locked and archived",
+    "url": "https://www.reddit.com/r/test/comments/locked01/this_thread_is_locked_and_archived",
+  },
+}
+`;
+
+exports[`prepareContext: long-post > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 1,
+      "id": "long_c1",
+      "parent": "root",
+      "score": 11,
+      "text": "A concise reply to a very long post.",
+    },
+  ],
+  "thread": {
+    "body": "Paragraph 1: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/1) so formatting survives normalization.
+
+Paragraph 2: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/2) so formatting survives normalization.
+
+Paragraph 3: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/3) so formatting survives normalization.
+
+Paragraph 4: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/4) so formatting survives normalization.
+
+Paragraph 5: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/5) so formatting survives normalization.
+
+Paragraph 6: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/6) so formatting survives normalization.
+
+Paragraph 7: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/7) so formatting survives normalization.
+
+Paragraph 8: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/8) so formatting survives normalization.
+
+Paragraph 9: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/9) so formatting survives normalization.
+
+Paragraph 10: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/10) so formatting survives normalization.
+
+Paragraph 11: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/11) so formatting survives normalization.
+
+Paragraph 12: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/12) so formatting survives normalization.
+
+Paragraph 13: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/13) so formatting survives normalization.
+
+Paragraph 14: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/14) so formatting survives normalization.
+
+Paragraph 15: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/15) so formatting survives normalization.
+
+Paragraph 16: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/16) so formatting survives normalization.
+
+Paragraph 17: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/17) so formatting survives normalization.
+
+Paragraph 18: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/18) so formatting survives normalization.
+
+Paragraph 19: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/19) so formatting survives normalization.
+
+Paragraph 20: This long self-text exists so the adapter and later token budgeting have to deal with a genuinely oversized original post. It repeats a few details, some *emphasis*, and a [reference link](https://example.com/reference/20) so formatting survives normalization.",
+    "community": "r/test",
+    "title": "A very long original post",
+    "url": "https://www.reddit.com/r/test/comments/long001/a_very_long_original_post",
+  },
+}
+`;
+
+exports[`prepareContext: malformed > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [],
+  "thread": {
+    "body": "",
+    "community": "r/test",
+    "title": "A post with almost every field missing",
+    "url": "https://www.reddit.com/r/test/comments/mal01/a_post_with_almost_every_field_missing",
+  },
+}
+`;
+
+exports[`prepareContext: more-stubs > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 1,
+      "id": "m1",
+      "parent": "root",
+      "score": 50,
+      "text": "A loaded comment whose replies include another \`more\` stub.",
+    },
+    {
+      "author": "commenter_2",
+      "by_op": false,
+      "depth": 2,
+      "id": "m1r1",
+      "parent": "m1",
+      "score": 20,
+      "text": "A reply that was loaded normally.",
+    },
+    {
+      "author": "commenter_3",
+      "by_op": false,
+      "depth": 1,
+      "id": "m2",
+      "parent": "root",
+      "score": 10,
+      "text": "Another fully loaded top-level comment.",
+    },
+  ],
+  "thread": {
+    "body": "Reddit sometimes returns \`more\` stubs instead of every comment.",
+    "community": "r/test",
+    "title": "A thread with comments that were not loaded",
+    "url": "https://www.reddit.com/r/test/comments/morestub/a_thread_with_comments_that_were_not_loaded",
+  },
+}
+`;
+
+exports[`prepareContext: nested-thread > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 1,
+      "id": "n1",
+      "parent": "root",
+      "score": 100,
+      "text": "Top level comment with **bold** and [a link](https://example.com).",
+    },
+    {
+      "author": "commenter_2",
+      "by_op": false,
+      "depth": 2,
+      "id": "n2",
+      "parent": "n1",
+      "score": 80,
+      "text": "Zerowidth and format characters should disappear.",
+    },
+    {
+      "author": "commenter_3",
+      "by_op": false,
+      "depth": 3,
+      "id": "n3",
+      "parent": "n2",
+      "score": 60,
+      "text": "Code blocks keep their internal blank lines:
+
+\`\`\`js
+const value = 1;
+
+
+console.log(value);
+\`\`\`",
+    },
+    {
+      "author": "commenter_4",
+      "by_op": false,
+      "depth": 4,
+      "id": "n4",
+      "parent": "n3",
+      "score": 45,
+      "text": "Level four continues the chain.",
+    },
+    {
+      "author": "commenter_5",
+      "by_op": false,
+      "depth": 5,
+      "id": "n5",
+      "parent": "n4",
+      "score": 30,
+      "text": "Level five is still going.",
+    },
+    {
+      "author": "commenter_6",
+      "by_op": false,
+      "depth": 6,
+      "id": "n6",
+      "parent": "n5",
+      "score": 20,
+      "text": "Level six is the bottom of this fixture.",
+    },
+    {
+      "author": "commenter_7",
+      "by_op": false,
+      "depth": 2,
+      "id": "n1b",
+      "parent": "n1",
+      "score": 25,
+      "text": "A sibling branch attached to the first comment.",
+    },
+    {
+      "author": "commenter_8",
+      "by_op": false,
+      "depth": 1,
+      "id": "n7",
+      "parent": "root",
+      "score": 15,
+      "text": "A second top-level comment for breadth.",
+    },
+  ],
+  "thread": {
+    "body": "This fixture exists to exercise deeply nested \`replies\` listings.",
+    "community": "r/test",
+    "title": "How deep does the comment tree go?",
+    "url": "https://www.reddit.com/r/test/comments/nested01/how_deep_does_the_comment_tree_go",
+  },
+}
+`;
+
+exports[`prepareContext: nsfw-tagged > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 1,
+      "id": "nsfw_c1",
+      "parent": "root",
+      "score": 15,
+      "text": "A measured reply that stays within the community rules.",
+    },
+  ],
+  "thread": {
+    "body": "This post is tagged NSFW so the UI can warn before sending it anywhere.",
+    "community": "r/test",
+    "title": "An adults-only discussion",
+    "url": "https://www.reddit.com/r/test/comments/nsfw01/an_adults_only_discussion",
+  },
+}
+`;
+
+exports[`prepareContext: short-thread > matches the serialized prompt snapshot 1`] = `
+{
+  "comments": [
+    {
+      "author": "commenter_1",
+      "by_op": false,
+      "depth": 1,
+      "id": "c1",
+      "parent": "root",
+      "score": 321,
+      "text": "Drinking a glass of water right after waking up. It sounds trivial, but it makes mornings feel easier.",
+    },
+    {
+      "author": "commenter_2",
+      "by_op": false,
+      "depth": 1,
+      "id": "c2",
+      "parent": "root",
+      "score": 210,
+      "text": "**Making the bed** every morning. A small win to start the day.",
+    },
+    {
+      "author": "commenter_3",
+      "by_op": false,
+      "depth": 2,
+      "id": "c2r1",
+      "parent": "c2",
+      "score": 40,
+      "text": "I started doing this too and it really helps.",
+    },
+    {
+      "author": "commenter_4",
+      "by_op": false,
+      "depth": 1,
+      "id": "c4",
+      "parent": "root",
+      "score": 180,
+      "text": "Walking for ten minutes after lunch. It helps my digestion and clears my head.",
+    },
+    {
+      "author": "commenter_5",
+      "by_op": false,
+      "depth": 1,
+      "id": "c5r1",
+      "parent": "root",
+      "score": 12,
+      "text": "The bot's child comment should survive normalization.",
+    },
+    {
+      "author": "commenter_6",
+      "by_op": false,
+      "depth": 1,
+      "id": "c6",
+      "parent": "root",
+      "score": 150,
+      "text": "Keeping a reusable water bottle on my desk.",
+    },
+    {
+      "author": "commenter_7",
+      "by_op": false,
+      "depth": 1,
+      "id": "c7",
+      "parent": "root",
+      "score": 90,
+      "text": "Setting out clothes the night before. \`const outfit = "ready";\`",
+    },
+    {
+      "author": "commenter_8",
+      "by_op": false,
+      "depth": 1,
+      "id": "c8",
+      "parent": "root",
+      "score": 75,
+      "text": "Using a paper notebook for a quick daily plan.
+
+It keeps me off my phone.",
+    },
+    {
+      "author": "commenter_9",
+      "by_op": false,
+      "depth": 1,
+      "id": "c9",
+      "parent": "root",
+      "score": 60,
+      "text": "A short walk before breakfast.",
+    },
+    {
+      "author": "commenter_10",
+      "by_op": false,
+      "depth": 1,
+      "id": "c10",
+      "parent": "root",
+      "score": 130,
+      "text": "Turning off notifications during deep work.
+
+That one changed everything.",
+    },
+  ],
+  "thread": {
+    "body": "I am looking for tiny habits that made a noticeable difference. Anything counts.",
+    "community": "r/AskReddit",
+    "title": "What is a small habit that improved your life?",
+    "url": "https://www.reddit.com/r/AskReddit/comments/short01/what_is_a_small_habit",
+  },
+}
+`;

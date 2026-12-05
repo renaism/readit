@@ -45,6 +45,10 @@ export interface PostNode {
   bodyMarkdown: string;
   isOP?: boolean;
   isDeleted?: boolean;
+  /** Reddit's `distinguished` value: "moderator", "admin", "special", ... */
+  distinguished?: string;
+  /** Comment was hidden by Reddit's crowd-control system. */
+  collapsedBecauseCrowdControl?: boolean;
   /** Child IDs, allowing tree reconstruction from the flattened list. */
   children?: string[];
   permalink?: string;

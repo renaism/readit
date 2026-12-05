@@ -8,6 +8,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { detectAdapter } from '@/adapters/registry';
 import type { NormalizedThread } from '@/adapters/types';
 import { isOpenOverlayMessage } from '@/lib/messaging';
+import { DEFAULT_TOKEN_BUDGET, prepareContext } from '@/pipeline';
 import { Overlay } from '@/ui/Overlay';
 import { showToast } from '@/ui/toast';
 
@@ -38,9 +39,20 @@ export default defineContentScript({
     let state: OverlayState = {};
 
     const handleContinue = () => {
-      // M2/M3 will replace this with context preparation and generation.
-      console.info('[ReadIt] Continue requested (context pipeline arrives in M2)');
-      showToast('ReadIt: generation will be wired up in M2/M3');
+      if (!state.thread) {
+        return;
+      }
+
+      try {
+        const { stats, warnings } = prepareContext(state.thread, DEFAULT_TOKEN_BUDGET);
+        console.info('[ReadIt] Prepared context', stats, warnings);
+        showToast(
+          `ReadIt: selected ${stats.selectedCount} of ${stats.totalComments} comments for the prompt`,
+        );
+      } catch (error) {
+        console.error('[ReadIt] Failed to prepare context', error);
+        showToast('ReadIt: could not prepare this thread');
+      }
     };
 
     const closeOverlay = () => {
