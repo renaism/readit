@@ -6,25 +6,117 @@ import {
 } from 'wxt/utils/content-script-ui/shadow-root';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { detectAdapter } from '@/adapters/registry';
-import type { NormalizedThread } from '@/adapters/types';
-import { isOpenOverlayMessage } from '@/lib/messaging';
-import { DEFAULT_TOKEN_BUDGET, prepareContext } from '@/pipeline';
-import { Overlay } from '@/ui/Overlay';
+import type { NormalizedThread, SiteAdapter } from '@/adapters/types';
+import {
+  CANCEL_MESSAGE,
+  GENERATE_MESSAGE,
+  GENERATION_PORT_NAME,
+  type GenerationRequest,
+  type GenerationResponse,
+  isOpenOverlayMessage,
+  type PublicLLMSettings,
+  STATUS_MESSAGE,
+  type StatusResponse,
+} from '@/lib/messaging';
+import { readTheme, resolveTheme, saveTheme, type ThemePreference } from '@/lib/theme';
+import type { SelectionStats } from '@/pipeline';
+import { generationErrorFromUnknown } from '@/ui/errors';
+import { Overlay, type OverlayProps, type SetupReason } from '@/ui/Overlay';
+import overlayCss from '@/ui/Overlay.module.css?inline';
+import { INITIAL_OVERLAY_STATE, type OverlayState, overlayReducer } from '@/ui/OverlayState';
 import { showToast } from '@/ui/toast';
 
 type OverlayUi = ShadowRootContentScriptUi<Root>;
+type RuntimePort = ReturnType<typeof browser.runtime.connect>;
 
-interface OverlayState {
-  status?: string;
-  thread?: NormalizedThread;
-  error?: string;
+interface OverlayHandle {
+  render(props: OverlayProps): void;
+  remove(): void;
 }
 
-function describeError(error: unknown): string {
-  if (error instanceof Error && error.message) {
-    return error.message;
+function newRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
   }
-  return 'ReadIt could not read this thread.';
+  return `readit-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+/** Manual closed-shadow fallback for browsers/builds where WXT's UI helper fails. */
+function createManualOverlay(): OverlayHandle {
+  const host = document.createElement('div');
+  host.id = 'readit-root';
+
+  const shadow = host.attachShadow({ mode: 'closed' });
+  const style = document.createElement('style');
+  style.textContent = overlayCss;
+  const container = document.createElement('div');
+  shadow.append(style, container);
+  document.documentElement.append(host);
+
+  const root = createRoot(container);
+  return {
+    render(props) {
+      root.render(<Overlay {...props} />);
+    },
+    remove() {
+      root.unmount();
+      host.remove();
+    },
+  };
+}
+
+async function createOverlay(
+  ctx: Parameters<typeof createShadowRootUi>[0],
+): Promise<OverlayHandle> {
+  if (typeof createShadowRootUi === 'function') {
+    let created: OverlayUi | null = null;
+    try {
+      let reactRoot: Root | undefined;
+      created = await createShadowRootUi(ctx, {
+        name: 'readit-overlay',
+        position: 'overlay',
+        anchor: 'body',
+        append: 'last',
+        zIndex: 2147483647,
+        mode: 'closed',
+        onMount: (container) => {
+          reactRoot = createRoot(container);
+          return reactRoot;
+        },
+        onRemove: (root) => {
+          root?.unmount();
+          reactRoot = undefined;
+        },
+      });
+
+      created.mount();
+      const ui = created;
+
+      return {
+        render(props) {
+          reactRoot?.render(<Overlay {...props} />);
+        },
+        remove() {
+          ui.remove();
+        },
+      };
+    } catch (error) {
+      console.warn('[ReadIt] createShadowRootUi failed; using the manual overlay', error);
+      try {
+        created?.remove();
+      } catch {
+        // Ignore cleanup failures; the fallback still works.
+      }
+    }
+  }
+
+  return createManualOverlay();
+}
+
+function statusErrorMessage(error: unknown): string {
+  return error instanceof Error && error.message
+    ? error.message
+    : 'ReadIt could not read its settings.';
 }
 
 export default defineContentScript({
@@ -33,78 +125,344 @@ export default defineContentScript({
   cssInjectionMode: 'ui',
 
   async main(ctx) {
-    let ui: OverlayUi | null = null;
+    let ui: OverlayHandle | null = null;
     let opening = false;
+    let openedAtUrl: string | null = null;
+
+    let overlayState: OverlayState = INITIAL_OVERLAY_STATE;
+    let thread: NormalizedThread | undefined;
+    let settings: PublicLLMSettings | null = null;
+    let setupReason: SetupReason | null = null;
+    let selectionStats: SelectionStats | undefined;
+    let theme: ThemePreference = 'auto';
+
     let abortController: AbortController | null = null;
-    let state: OverlayState = {};
+    let port: RuntimePort | null = null;
+    let activeRequestId: string | null = null;
+    let rateLimitRetryTimer: number | undefined;
+    let rateLimitRetries = 0;
 
-    const handleContinue = () => {
-      if (!state.thread) {
+    const clearRateLimitRetry = () => {
+      if (rateLimitRetryTimer !== undefined) {
+        window.clearTimeout(rateLimitRetryTimer);
+        rateLimitRetryTimer = undefined;
+      }
+    };
+
+    const openSettings = () => {
+      const runtime = browser.runtime as typeof browser.runtime & {
+        getURL(path: string): string;
+      };
+      void browser.tabs.create({ url: runtime.getURL('/options.html') }).catch((error) => {
+        console.warn('[ReadIt] Could not open settings in a tab', error);
+        void browser.runtime.openOptionsPage();
+      });
+    };
+
+    const disconnectPort = () => {
+      const current = port;
+      port = null;
+      try {
+        current?.disconnect();
+      } catch {
+        // The port may already be gone.
+      }
+    };
+
+    const cancelActiveGeneration = () => {
+      const requestId = activeRequestId;
+      activeRequestId = null;
+      if (!requestId || !port) {
+        return;
+      }
+      try {
+        const cancel: GenerationRequest = { type: CANCEL_MESSAGE, requestId };
+        port.postMessage(cancel);
+      } catch {
+        // The background port disappeared; nothing left to cancel.
+      }
+    };
+
+    const render = () => {
+      ui?.render({
+        state: overlayState,
+        thread,
+        settings,
+        setupReason,
+        selectionStats,
+        theme,
+        onClose: closeOverlay,
+        onToggleTheme: toggleTheme,
+        onRegenerate: regenerate,
+        onRetry: retry,
+        onOpenSettings: openSettings,
+      });
+    };
+
+    const handleGenerationMessage = (raw: unknown) => {
+      if (typeof raw !== 'object' || raw === null) {
+        return;
+      }
+      const message = raw as GenerationResponse;
+      if (message.requestId !== activeRequestId) {
         return;
       }
 
-      try {
-        const { stats, warnings } = prepareContext(state.thread, DEFAULT_TOKEN_BUDGET);
-        console.info('[ReadIt] Prepared context', stats, warnings);
-        showToast(
-          `ReadIt: selected ${stats.selectedCount} of ${stats.totalComments} comments for the prompt`,
-        );
-      } catch (error) {
-        console.error('[ReadIt] Failed to prepare context', error);
-        showToast('ReadIt: could not prepare this thread');
+      switch (message.type) {
+        case 'progress':
+          selectionStats = message.stats;
+          if (overlayState.state !== 'generating') {
+            overlayState = { state: 'selecting' };
+          }
+          render();
+          return;
+        case 'delta':
+          overlayState = overlayReducer(overlayState, { type: 'delta', text: message.text });
+          render();
+          return;
+        case 'done': {
+          const markdown = overlayState.state === 'generating' ? overlayState.accumulated : '';
+          activeRequestId = null;
+          rateLimitRetries = 0;
+          overlayState = { state: 'done', markdown, usage: message.usage };
+          render();
+          return;
+        }
+        case 'error':
+          activeRequestId = null;
+          overlayState = { state: 'error', code: message.code, message: message.message };
+          render();
+          if (message.code === 'RATE_LIMITED' && thread && rateLimitRetries < 2) {
+            rateLimitRetries += 1;
+            clearRateLimitRetry();
+            rateLimitRetryTimer = window.setTimeout(() => {
+              rateLimitRetryTimer = undefined;
+              if (ui && thread && activeRequestId === null) {
+                startGeneration();
+              }
+            }, 5_000);
+          }
+          return;
+        default:
+          return;
       }
     };
 
-    const closeOverlay = () => {
-      abortController?.abort();
-      abortController = null;
-      ui?.remove();
-      ui = null;
-    };
-
-    const renderOverlay = () => {
-      ui?.mounted?.render(
-        <Overlay onClose={closeOverlay} onContinue={handleContinue} {...state} />,
-      );
-    };
-
-    const openOverlay = async () => {
-      if (ui || opening || ctx.isInvalid) {
-        return;
+    const ensurePort = (): RuntimePort | null => {
+      if (port) {
+        return port;
       }
 
-      opening = true;
       try {
-        const created = await createShadowRootUi(ctx, {
-          name: 'readit-overlay',
-          position: 'overlay',
-          anchor: 'body',
-          append: 'last',
-          zIndex: 2147483647,
-          mode: 'closed',
-          onMount: (container) => {
-            const root = createRoot(container);
-            root.render(<Overlay onClose={closeOverlay} onContinue={handleContinue} {...state} />);
-            return root;
-          },
-          onRemove: (root) => {
-            root?.unmount();
-          },
+        const created = browser.runtime.connect({ name: GENERATION_PORT_NAME });
+        port = created;
+
+        created.onMessage.addListener(handleGenerationMessage);
+        created.onDisconnect.addListener(() => {
+          if (port !== created) {
+            return;
+          }
+          port = null;
+          if (activeRequestId) {
+            activeRequestId = null;
+            overlayState = {
+              state: 'error',
+              code: 'NETWORK_ERROR',
+              message:
+                'The ReadIt background service disconnected. Reopen the overlay and try again.',
+            };
+            render();
+          }
         });
 
-        created.mount();
-        ui = created;
-        // State may have changed while the shadow root was being created.
-        renderOverlay();
+        return created;
       } catch (error) {
-        console.error('[ReadIt] Failed to open overlay', error);
-        showToast('ReadIt: failed to open overlay');
-      } finally {
-        opening = false;
+        console.error('[ReadIt] Could not connect to the background service', error);
+        return null;
       }
     };
 
-    const handleAction = async () => {
+    const startGeneration = () => {
+      if (!thread || !ui) {
+        return;
+      }
+
+      clearRateLimitRetry();
+      cancelActiveGeneration();
+      const connection = ensurePort();
+      if (!connection) {
+        overlayState = {
+          state: 'error',
+          code: 'NETWORK_ERROR',
+          message: 'Could not connect to the ReadIt background service.',
+        };
+        selectionStats = undefined;
+        render();
+        return;
+      }
+
+      const requestId = newRequestId();
+      activeRequestId = requestId;
+      selectionStats = undefined;
+      overlayState = { state: 'selecting' };
+      render();
+
+      try {
+        const request: GenerationRequest = { type: GENERATE_MESSAGE, requestId, thread };
+        connection.postMessage(request);
+      } catch (error) {
+        activeRequestId = null;
+        if (port === connection) {
+          port = null;
+        }
+        overlayState = {
+          state: 'error',
+          code: 'NETWORK_ERROR',
+          message: statusErrorMessage(error),
+        };
+        render();
+      }
+    };
+
+    const beginFlow = async (url: URL, adapter: SiteAdapter) => {
+      if (!ui) {
+        return;
+      }
+
+      setupReason = null;
+      thread = undefined;
+      selectionStats = undefined;
+      rateLimitRetries = 0;
+      clearRateLimitRetry();
+      overlayState = { state: 'idle' };
+      render();
+
+      let status: StatusResponse;
+      try {
+        status = (await browser.runtime.sendMessage({ type: STATUS_MESSAGE })) as StatusResponse;
+      } catch (error) {
+        status = { ok: false, error: statusErrorMessage(error) };
+      }
+
+      if (!ui) {
+        return;
+      }
+      if (status?.ok !== true) {
+        overlayState = {
+          state: 'error',
+          code: 'INVALID_SETTINGS',
+          message: status && 'error' in status ? status.error : '',
+        };
+        render();
+        return;
+      }
+
+      settings = status.settings;
+
+      if (!settings.consentGiven) {
+        setupReason = 'consent';
+        overlayState = { state: 'idle' };
+        render();
+        return;
+      }
+      if (!settings.hasApiKey) {
+        setupReason = 'no-key';
+        overlayState = { state: 'idle' };
+        render();
+        return;
+      }
+
+      overlayState = { state: 'fetching' };
+      render();
+
+      abortController?.abort();
+      const controller = new AbortController();
+      abortController = controller;
+
+      try {
+        const raw = await adapter.fetchThread(url, {
+          signal: controller.signal,
+          origin: url.origin,
+        });
+        if (controller.signal.aborted || !ui) {
+          return;
+        }
+
+        thread = adapter.normalize(raw, url);
+        overlayState = { state: 'selecting' };
+        render();
+        startGeneration();
+      } catch (error) {
+        if (controller.signal.aborted || !ui) {
+          return;
+        }
+        const described = generationErrorFromUnknown(error);
+        overlayState = { state: 'error', code: described.code, message: described.message };
+        render();
+      } finally {
+        if (abortController === controller) {
+          abortController = null;
+        }
+      }
+    };
+
+    const retry = () => {
+      if (!ui) {
+        return;
+      }
+      rateLimitRetries = 0;
+      clearRateLimitRetry();
+      if (thread) {
+        startGeneration();
+        return;
+      }
+
+      const url = new URL(location.href);
+      const adapter = detectAdapter(url);
+      if (!adapter) {
+        showToast('ReadIt: this page is no longer a supported thread');
+        return;
+      }
+      void beginFlow(url, adapter);
+    };
+
+    const regenerate = () => {
+      retry();
+    };
+
+    const toggleTheme = () => {
+      const next: ThemePreference = resolveTheme(theme) === 'dark' ? 'light' : 'dark';
+      theme = next;
+      render();
+      void saveTheme(next).catch((error) => {
+        console.warn('[ReadIt] Could not save the theme preference', error);
+      });
+    };
+
+    function closeOverlay() {
+      abortController?.abort();
+      abortController = null;
+      clearRateLimitRetry();
+      rateLimitRetries = 0;
+      cancelActiveGeneration();
+      disconnectPort();
+
+      ui?.remove();
+      ui = null;
+      openedAtUrl = null;
+
+      overlayState = INITIAL_OVERLAY_STATE;
+      thread = undefined;
+      settings = null;
+      setupReason = null;
+      selectionStats = undefined;
+    }
+
+    const openOverlay = async () => {
+      if (ctx.isInvalid || opening) {
+        return;
+      }
+
       if (ui) {
         closeOverlay();
         return;
@@ -118,62 +476,55 @@ export default defineContentScript({
         return;
       }
 
-      state = { status: 'Fetching thread…' };
-      await openOverlay();
-      if (!ui) {
-        return;
-      }
-
-      abortController?.abort();
-      const controller = new AbortController();
-      abortController = controller;
-
+      opening = true;
       try {
-        const raw = await adapter.fetchThread(url, {
-          signal: controller.signal,
-          origin: url.origin,
-        });
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        const thread = adapter.normalize(raw, url);
-        console.info('[ReadIt] Normalized thread', thread);
-        state = { thread };
+        openedAtUrl = location.href;
+        theme = await readTheme();
+        ui = await createOverlay(ctx);
+        overlayState = { state: 'idle' };
+        render();
       } catch (error) {
-        if (controller.signal.aborted) {
-          return;
-        }
-        console.error('[ReadIt] Failed to fetch thread', error);
-        state = { error: describeError(error) };
+        console.error('[ReadIt] Failed to open overlay', error);
+        ui = null;
+        openedAtUrl = null;
+        showToast('ReadIt: failed to open overlay');
+        return;
       } finally {
-        if (abortController === controller) {
-          abortController = null;
-        }
-        renderOverlay();
+        opening = false;
       }
+
+      void beginFlow(url, adapter);
     };
 
     const handleMessage = (message: unknown) => {
       if (isOpenOverlayMessage(message)) {
-        void handleAction();
+        void openOverlay();
       }
     };
 
     browser.runtime.onMessage.addListener(handleMessage);
+
+    const maybeCloseOnNavigation = (newUrl?: URL) => {
+      if (!ui || !openedAtUrl) {
+        return;
+      }
+      const current = newUrl?.href ?? location.href;
+      if (current !== openedAtUrl) {
+        closeOverlay();
+      }
+    };
+
+    const handlePopState = () => maybeCloseOnNavigation();
+
+    ctx.addEventListener(window, 'wxt:locationchange', (event) => {
+      maybeCloseOnNavigation(event.newUrl);
+    });
+    window.addEventListener('popstate', handlePopState);
+
     ctx.onInvalidated(() => {
       browser.runtime.onMessage.removeListener(handleMessage);
+      window.removeEventListener('popstate', handlePopState);
       closeOverlay();
-    });
-
-    // Reddit is a SPA; re-evaluate when the URL changes.
-    ctx.addEventListener(window, 'wxt:locationchange', (event) => {
-      closeOverlay();
-      state = {};
-      const adapter = detectAdapter(event.newUrl);
-      console.debug(
-        `[ReadIt] Location changed: ${event.newUrl.href} (${adapter?.id ?? 'no adapter'})`,
-      );
     });
   },
 });

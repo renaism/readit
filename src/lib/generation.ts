@@ -4,6 +4,7 @@ import {
   type PrepareContextResult,
   PromptBudgetError,
   prepareContext,
+  type SelectionStats,
   type TokenBudget,
 } from '@/pipeline';
 import {
@@ -22,6 +23,8 @@ export interface GenerationCallbacks {
   onDelta(text: string): void;
   onDone(usage?: GenerationUsage): void;
   onError(code: string, message: string): void;
+  /** Fired after comment selection, before the provider request starts. */
+  onProgress?(stats: SelectionStats): void;
 }
 
 export interface GenerationDependencies {
@@ -121,6 +124,8 @@ export async function runGeneration(
       budgetFromSettings(settings),
       promptOptionsFromSettings(settings),
     );
+
+    callbacks.onProgress?.(prepared.stats);
 
     const client = dependencies.createClient(settings);
     const model = settings.model;

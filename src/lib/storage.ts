@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import type { PublicLLMSettings } from './messaging';
 
 /** Local-storage key for everything except a session-only API key. */
 export const SETTINGS_STORAGE_KEY = 'readit.settings';
@@ -245,6 +246,18 @@ export async function clearSessionApiKey(): Promise<void> {
 /** Return a copy with the key blanked. Call after constructing a provider client. */
 export function forgetApiKey(settings: LLMSettings): LLMSettings {
   return { ...settings, apiKey: '' };
+}
+
+/**
+ * Strip the secret before sending settings to a content script. `hasApiKey`
+ * treats keyless local providers (Ollama, LM Studio) as ready to use.
+ */
+export function publicSettings(settings: LLMSettings): PublicLLMSettings {
+  const { apiKey, ...rest } = settings;
+  return {
+    ...rest,
+    hasApiKey: !requiresApiKey(settings) || apiKey.trim().length > 0,
+  };
 }
 
 /**

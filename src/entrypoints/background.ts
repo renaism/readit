@@ -6,10 +6,11 @@ import {
   type GenerationResponse,
   isCancelRequest,
   isGenerateRequest,
+  isStatusRequest,
   isTestConnectionRequest,
   OPEN_OVERLAY_MESSAGE,
 } from '@/lib/messaging';
-import { migrateSettings, readSettings } from '@/lib/storage';
+import { migrateSettings, publicSettings, readSettings } from '@/lib/storage';
 import { testConnection } from '@/pipeline/llm/openai';
 
 async function requestOverlay(tabId: number | undefined): Promise<void> {
@@ -91,6 +92,7 @@ export default defineBackground(() => {
       requestIds.add(requestId);
 
       void runGeneration(message, controller.signal, {
+        onProgress: (stats) => send({ type: 'progress', requestId, stats }),
         onDelta: (text) => send({ type: 'delta', requestId, text }),
         onDone: (usage) => send({ type: 'done', requestId, usage }),
         onError: (code, errorMessage) =>
@@ -112,6 +114,20 @@ export default defineBackground(() => {
   });
 
   browser.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+    if (isStatusRequest(message)) {
+      void (async () => {
+        try {
+          sendResponse({ ok: true, settings: publicSettings(await readSettings()) });
+        } catch (error) {
+          sendResponse({
+            ok: false,
+            error: error instanceof Error ? error.message : 'Could not read ReadIt settings.',
+          });
+        }
+      })();
+      return true;
+    }
+
     if (isCancelRequest(message)) {
       cancelGeneration(message.requestId);
       return false;

@@ -14,7 +14,7 @@ export default defineConfig({
     description: extensionDescription,
     // `externally_connectable` is intentionally omitted: no external origin can
     // message the extension by default, and the project intentionally keeps it out.
-    permissions: ['storage'],
+    permissions: ['storage', 'clipboardWrite'],
     host_permissions: [
       'https://*.reddit.com/*',
       'https://*.openai.com/*',

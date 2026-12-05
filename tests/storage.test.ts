@@ -41,6 +41,7 @@ import {
   forgetApiKey,
   hasStoredSettings,
   migrateSettings,
+  publicSettings,
   readSettings,
   requiresApiKey,
   SESSION_API_KEY,
@@ -147,5 +148,26 @@ describe('requiresApiKey', () => {
 
     expect(copy.apiKey).toBe('');
     expect(original.apiKey).toBe('secret');
+  });
+
+  it('publicSettings strips the key and reports readiness', () => {
+    const remote = publicSettings({
+      ...DEFAULT_LLM_SETTINGS,
+      apiKey: 'secret',
+      consentGiven: true,
+    });
+    expect(remote).not.toHaveProperty('apiKey');
+    expect(remote.hasApiKey).toBe(true);
+
+    const missing = publicSettings({ ...DEFAULT_LLM_SETTINGS, apiKey: '' });
+    expect(missing.hasApiKey).toBe(false);
+
+    const local = publicSettings({
+      ...DEFAULT_LLM_SETTINGS,
+      provider: 'ollama',
+      baseUrl: 'http://localhost:11434/v1',
+      apiKey: '',
+    });
+    expect(local.hasApiKey).toBe(true);
   });
 });

@@ -1,8 +1,11 @@
 import type { NormalizedThread } from '@/adapters/types';
+import type { SelectionStats } from '@/pipeline/types';
 import type { LLMSettings } from './storage';
 
 /** Messages sent from the background page to the content script. */
 export const OPEN_OVERLAY_MESSAGE = 'readit:open-overlay' as const;
+/** Question from the content script: may I generate, and with which model? */
+export const STATUS_MESSAGE = 'readit:status' as const;
 /** Long-lived port used to stream generation deltas from background → content. */
 export const GENERATION_PORT_NAME = 'readit:generation' as const;
 export const GENERATE_MESSAGE = 'readit:generate' as const;
@@ -11,6 +14,10 @@ export const TEST_CONNECTION_MESSAGE = 'readit:test-connection' as const;
 
 export interface OpenOverlayMessage {
   type: typeof OPEN_OVERLAY_MESSAGE;
+}
+
+export interface StatusRequest {
+  type: typeof STATUS_MESSAGE;
 }
 
 export type BackgroundMessage = OpenOverlayMessage;
@@ -24,8 +31,16 @@ export function isOpenOverlayMessage(value: unknown): value is OpenOverlayMessag
   );
 }
 
+export function isStatusRequest(value: unknown): value is StatusRequest {
+  return isRecord(value) && value.type === STATUS_MESSAGE;
+}
+
 /** Settings safe to hand to a content script: no API key. */
 export type PublicLLMSettings = Omit<LLMSettings, 'apiKey'> & { hasApiKey: boolean };
+
+export type StatusResponse =
+  | { ok: true; settings: PublicLLMSettings }
+  | { ok: false; error: string };
 
 export interface GenerateRequest {
   type: typeof GENERATE_MESSAGE;
@@ -49,6 +64,7 @@ export interface GenerationUsage {
 }
 
 export type GenerationResponse =
+  | { type: 'progress'; requestId: string; stats: SelectionStats }
   | { type: 'delta'; requestId: string; text: string }
   | { type: 'done'; requestId: string; usage?: GenerationUsage }
   | { type: 'error'; requestId: string; code: string; message: string };
