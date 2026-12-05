@@ -9,6 +9,13 @@ user-configured LLM.
 - [pnpm](https://pnpm.io) 10 (`corepack enable` or install globally)
 - Firefox or Chrome based browser
 
+## Reddit login required
+
+> **Note:** You need to be logged in to Reddit in the same browser profile for ReadIt to work
+> reliably. Reddit blocks or captchas logged-out requests to thread `.json` endpoints, so
+> logged-out sessions may fail with a 403 or captcha page. Log in to `reddit.com` before using
+> the extension.
+
 ## Development
 
 ```sh
