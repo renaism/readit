@@ -14,6 +14,10 @@ import {
   type GenerationRequest,
   type GenerationResponse,
   isOpenOverlayMessage,
+  OPEN_SETTINGS_MESSAGE,
+  OPEN_URL_MESSAGE,
+  type OpenSettingsRequest,
+  type OpenUrlRequest,
   type PublicLLMSettings,
   STATUS_MESSAGE,
   type StatusResponse,
@@ -150,13 +154,37 @@ export default defineContentScript({
     };
 
     const openSettings = () => {
-      const runtime = browser.runtime as typeof browser.runtime & {
-        getURL(path: string): string;
-      };
-      void browser.tabs.create({ url: runtime.getURL('/options.html') }).catch((error) => {
-        console.warn('[ReadIt] Could not open settings in a tab', error);
-        void browser.runtime.openOptionsPage();
-      });
+      const request: OpenSettingsRequest = { type: OPEN_SETTINGS_MESSAGE };
+      void browser.runtime
+        .sendMessage(request)
+        .then((response) => {
+          if ((response as { ok?: boolean } | undefined)?.ok === false) {
+            showToast('ReadIt: could not open settings');
+          }
+        })
+        .catch((error) => {
+          console.warn('[ReadIt] Could not open settings', error);
+          showToast('ReadIt: could not open settings');
+        });
+    };
+
+    const openSource = () => {
+      const url = thread?.source.url;
+      if (!url) {
+        return;
+      }
+      const request: OpenUrlRequest = { type: OPEN_URL_MESSAGE, url };
+      void browser.runtime
+        .sendMessage(request)
+        .then((response) => {
+          if ((response as { ok?: boolean } | undefined)?.ok === false) {
+            showToast('ReadIt: could not open the source thread');
+          }
+        })
+        .catch((error) => {
+          console.warn('[ReadIt] Could not open the source thread', error);
+          showToast('ReadIt: could not open the source thread');
+        });
     };
 
     const disconnectPort = () => {
@@ -196,6 +224,7 @@ export default defineContentScript({
         onRegenerate: regenerate,
         onRetry: retry,
         onOpenSettings: openSettings,
+        onOpenSource: openSource,
       });
     };
 

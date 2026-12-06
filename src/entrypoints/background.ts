@@ -6,6 +6,8 @@ import {
   type GenerationResponse,
   isCancelRequest,
   isGenerateRequest,
+  isOpenSettingsRequest,
+  isOpenUrlRequest,
   isStatusRequest,
   isTestConnectionRequest,
   OPEN_OVERLAY_MESSAGE,
@@ -24,6 +26,10 @@ async function requestOverlay(tabId: number | undefined): Promise<void> {
     // The content script only runs on Reddit, so this is expected elsewhere.
     console.info('[ReadIt] No content script on the active tab');
   }
+}
+
+function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
 
 export default defineBackground(() => {
@@ -114,6 +120,28 @@ export default defineBackground(() => {
   });
 
   browser.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+    if (isOpenSettingsRequest(message)) {
+      void browser.runtime.openOptionsPage().then(
+        () => sendResponse({ ok: true }),
+        (error: unknown) => {
+          console.warn('[ReadIt] Could not open settings', error);
+          sendResponse({ ok: false, error: errorMessage(error, 'Could not open settings.') });
+        },
+      );
+      return true;
+    }
+
+    if (isOpenUrlRequest(message)) {
+      void browser.tabs.create({ url: message.url }).then(
+        () => sendResponse({ ok: true }),
+        (error: unknown) => {
+          console.warn('[ReadIt] Could not open URL', error);
+          sendResponse({ ok: false, error: errorMessage(error, 'Could not open the link.') });
+        },
+      );
+      return true;
+    }
+
     if (isStatusRequest(message)) {
       void (async () => {
         try {

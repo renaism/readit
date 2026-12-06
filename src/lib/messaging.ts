@@ -4,6 +4,9 @@ import type { LLMSettings } from './storage';
 
 /** Messages sent from the background page to the content script. */
 export const OPEN_OVERLAY_MESSAGE = 'readit:open-overlay' as const;
+/** Content-script requests handled by the background. */
+export const OPEN_SETTINGS_MESSAGE = 'readit:open-settings' as const;
+export const OPEN_URL_MESSAGE = 'readit:open-url' as const;
 /** Question from the content script: may I generate, and with which model? */
 export const STATUS_MESSAGE = 'readit:status' as const;
 /** Long-lived port used to stream generation deltas from background → content. */
@@ -14,6 +17,15 @@ export const TEST_CONNECTION_MESSAGE = 'readit:test-connection' as const;
 
 export interface OpenOverlayMessage {
   type: typeof OPEN_OVERLAY_MESSAGE;
+}
+
+export interface OpenSettingsRequest {
+  type: typeof OPEN_SETTINGS_MESSAGE;
+}
+
+export interface OpenUrlRequest {
+  type: typeof OPEN_URL_MESSAGE;
+  url: string;
 }
 
 export interface StatusRequest {
@@ -29,6 +41,27 @@ export function isOpenOverlayMessage(value: unknown): value is OpenOverlayMessag
     'type' in value &&
     value.type === OPEN_OVERLAY_MESSAGE
   );
+}
+
+export function isOpenSettingsRequest(value: unknown): value is OpenSettingsRequest {
+  return isRecord(value) && value.type === OPEN_SETTINGS_MESSAGE;
+}
+
+/** Only ordinary web URLs may be opened from the overlay. */
+export function isAllowedExternalUrl(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > 2048) {
+    return false;
+  }
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function isOpenUrlRequest(value: unknown): value is OpenUrlRequest {
+  return isRecord(value) && value.type === OPEN_URL_MESSAGE && isAllowedExternalUrl(value.url);
 }
 
 export function isStatusRequest(value: unknown): value is StatusRequest {

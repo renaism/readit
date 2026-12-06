@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { browser } from 'wxt/browser';
 import type { NormalizedThread } from '@/adapters/types';
 import type { PublicLLMSettings } from '@/lib/messaging';
 import { formatUsage } from '@/lib/pricing';
@@ -34,6 +33,7 @@ export interface OverlayProps {
   onRegenerate: () => void;
   onRetry: () => void;
   onOpenSettings: () => void;
+  onOpenSource: () => void;
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -191,6 +191,7 @@ export function Overlay({
   onRegenerate,
   onRetry,
   onOpenSettings,
+  onOpenSource,
 }: OverlayProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -329,11 +330,9 @@ export function Overlay({
 
   const handleOpenSource = useCallback(() => {
     if (thread?.source.url) {
-      void browser.tabs.create({ url: thread.source.url }).catch((error) => {
-        console.warn('[ReadIt] Could not open the source thread', error);
-      });
+      onOpenSource();
     }
-  }, [thread]);
+  }, [onOpenSource, thread]);
 
   const selectionProgress = useMemo(() => {
     if (!selectionStats || selectionStats.totalComments <= 0) {
