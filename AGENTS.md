@@ -16,6 +16,10 @@ pnpm typecheck        # tsc --noEmit
 
 Run in order before committing: `pnpm lint && pnpm typecheck && pnpm test`.
 
+`pnpm dev` and `pnpm dev:chrome` go through `scripts/dev.mjs`. For Chrome it resolves a
+Chromium binary and exports `CHROME_PATH` (web-ext's own lookup fails without a packaged
+Chrome/Chromium). Override with `READIT_CHROME_PATH=/path/to/chrome pnpm dev:chrome`.
+
 ## Framework
 
 - [WXT](https://wxt.dev) — extension framework. Handles multi-browser MV3 manifests, Vite, content-script UI, and `web-ext` integration.

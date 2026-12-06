@@ -30,6 +30,18 @@ WXT starts the dev server, loads the extension, and opens the browser. In develo
 overlay opens on any Reddit page so the scaffold can be verified; in production builds it only
 opens on pages a registered adapter supports.
 
+WXT opens Chrome through `web-ext`, which only auto-detects a packaged Chrome/Chromium. If you
+have no system Chrome/Chromium (only a Chromium fork, or a downloaded Chrome for Testing), set
+`READIT_CHROME_PATH` to the executable:
+
+```sh
+READIT_CHROME_PATH=/usr/bin/chromium pnpm dev:chrome
+```
+
+Without an override, `pnpm dev:chrome` probes `PATH` for Chrome/Chromium first, then common
+install locations, Chrome for Testing caches, and finally Chromium forks (Brave, Edge, Vivaldi,
+Opera, Thorium). `CHROME_PATH`, if already exported, always wins.
+
 ### Build and package
 
 ```sh

@@ -14,8 +14,8 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "dev:firefox": "wxt -b firefox",
-    "dev:chrome": "wxt -b chrome",
+    "dev:firefox": "node scripts/dev.mjs firefox",
+    "dev:chrome": "node scripts/dev.mjs chrome",
     "build": "wxt build -b firefox && wxt build -b chrome",
     "build:firefox": "wxt build -b firefox",
     "build:chrome": "wxt build -b chrome",
