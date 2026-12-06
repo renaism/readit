@@ -1,7 +1,10 @@
 import type { NormalizedThread } from '@/adapters/types';
 import { countTokens, prepareContext } from '@/pipeline';
+import { countWords, resolveSettingsForThread } from './auto-settings';
 import { budgetFromSettings, promptOptionsFromSettings } from './generation';
 import type { LLMSettings } from './storage';
+
+export { countWords } from './auto-settings';
 
 /** Summary shown before the user confirms sending the thread to the LLM. */
 export interface ThreadPreview {
@@ -16,26 +19,21 @@ export interface ThreadPreview {
   warnings: string[];
 }
 
-/** Count whitespace-separated words in Markdown/plain text. */
-export function countWords(text: string): number {
-  const trimmed = text.trim();
-  return trimmed ? trimmed.split(/\s+/u).length : 0;
-}
-
 /**
  * Prepare the prompt exactly as generation will, but stop before any provider
  * request. No API key is read or used here.
  */
 export function buildThreadPreview(thread: NormalizedThread, settings: LLMSettings): ThreadPreview {
+  const effectiveSettings = resolveSettingsForThread(thread, settings);
   const prepared = prepareContext(
     thread,
-    budgetFromSettings(settings),
-    promptOptionsFromSettings(settings),
+    budgetFromSettings(effectiveSettings),
+    promptOptionsFromSettings(effectiveSettings),
   );
 
   let promptTokens = 0;
   for (const message of prepared.messages) {
-    promptTokens += countTokens(message.content, settings.model);
+    promptTokens += countTokens(message.content, effectiveSettings.model);
   }
 
   const sourceText = [

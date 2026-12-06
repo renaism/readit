@@ -75,7 +75,16 @@ describe('settings storage', () => {
     expect(migrated.maxInputTokens).toBe(1_000);
     expect(migrated.temperature).toBe(1);
     expect(migrated.style).toBe('explainer');
+    expect(migrated.autoSettings).toBe(true);
     expect(migrated.consentGiven).toBe(false);
+  });
+
+  it('preserves an explicit Auto off preference', () => {
+    expect(migrateSettings({ autoSettings: false }).autoSettings).toBe(false);
+  });
+
+  it('aligns stored max output tokens to the 1000-token step', () => {
+    expect(migrateSettings({ maxOutputTokens: 4001 }).maxOutputTokens).toBe(4_000);
   });
 
   it('round-trips local API-key storage', async () => {

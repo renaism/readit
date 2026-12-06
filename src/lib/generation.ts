@@ -16,6 +16,7 @@ import {
   ProviderError,
 } from '@/pipeline/llm/client';
 import { createClientFromSettings } from '@/pipeline/llm/openai';
+import { resolveSettingsForThread } from './auto-settings';
 import type { GenerateRequest, GenerationUsage } from './messaging';
 import { type LLMSettings, readSettings, requiresApiKey } from './storage';
 
@@ -119,10 +120,11 @@ export async function runGeneration(
       );
     }
 
+    const effectiveSettings = resolveSettingsForThread(request.thread, settings);
     const prepared = dependencies.prepare(
       request.thread,
-      budgetFromSettings(settings),
-      promptOptionsFromSettings(settings),
+      budgetFromSettings(effectiveSettings),
+      promptOptionsFromSettings(effectiveSettings),
     );
 
     callbacks.onProgress?.(prepared.stats);

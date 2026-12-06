@@ -57,14 +57,16 @@ function validateSettings(settings: LLMSettings): string | null {
     return 'Enter an API key for this provider.';
   }
 
-  if (settings.maxInputTokens < 3_000) {
-    return 'Max input tokens must be at least 3000.';
-  }
-  if (settings.maxOutputTokens < 1) {
-    return 'Max output tokens must be greater than zero.';
-  }
-  if (settings.targetWordCount < 50) {
-    return 'Target word count must be at least 50.';
+  if (!settings.autoSettings) {
+    if (settings.maxInputTokens < 3_000) {
+      return 'Max input tokens must be at least 3000.';
+    }
+    if (settings.maxOutputTokens < 1_000) {
+      return 'Max output tokens must be at least 1000.';
+    }
+    if (settings.targetWordCount < 50) {
+      return 'Target word count must be at least 50.';
+    }
   }
 
   return null;
@@ -337,6 +339,21 @@ function OptionsApp() {
         <section className="section">
           <h2>Article settings</h2>
 
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={settings.autoSettings}
+              onChange={(event) => update('autoSettings', event.target.checked)}
+            />
+            Auto-configure article length and token budgets
+          </label>
+          {settings.autoSettings ? (
+            <p className="hint">
+              ReadIt automatically chooses the target length, input budget, and output limit based
+              on the parsed thread. The manual values below are ignored while Auto is on.
+            </p>
+          ) : null}
+
           <div className="grid">
             <div className="field">
               <label className="label" htmlFor="temperature">
@@ -352,6 +369,10 @@ function OptionsApp() {
                 value={settings.temperature}
                 onChange={(event) => update('temperature', Number(event.target.value))}
               />
+              <p className="hint">
+                Controls randomness. Lower values are more focused and predictable; higher values
+                produce more varied, creative output.
+              </p>
             </div>
 
             <div className="field">
@@ -366,6 +387,7 @@ function OptionsApp() {
                 max="2000000"
                 step="1000"
                 value={settings.maxInputTokens}
+                disabled={settings.autoSettings}
                 onChange={(event) => update('maxInputTokens', Number(event.target.value))}
               />
             </div>
@@ -378,10 +400,11 @@ function OptionsApp() {
                 id="max-output"
                 className="input"
                 type="number"
-                min="1"
+                min="1000"
                 max="200000"
-                step="100"
+                step="1000"
                 value={settings.maxOutputTokens}
+                disabled={settings.autoSettings}
                 onChange={(event) => update('maxOutputTokens', Number(event.target.value))}
               />
             </div>
@@ -398,6 +421,7 @@ function OptionsApp() {
                 max="20000"
                 step="50"
                 value={settings.targetWordCount}
+                disabled={settings.autoSettings}
                 onChange={(event) => update('targetWordCount', Number(event.target.value))}
               />
             </div>

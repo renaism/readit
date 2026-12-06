@@ -75,6 +75,12 @@ p {
   width: 100%;
 }
 
+.input:disabled,
+.range:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .hint {
   margin: 0.35rem 0 0;
   font-size: 0.82rem;

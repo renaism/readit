@@ -23,6 +23,8 @@ export interface LLMSettings {
   temperature: number;
   maxOutputTokens: number;
   targetWordCount: number;
+  /** Automatically derive length and token budgets from the parsed thread. */
+  autoSettings: boolean;
   includeSourceLinks: boolean;
   style: 'explainer';
   /** First-run consent for sending thread content to a third party. */
@@ -63,6 +65,7 @@ export const DEFAULT_LLM_SETTINGS: LLMSettings = {
   temperature: 0.4,
   maxOutputTokens: 4_000,
   targetWordCount: 1_200,
+  autoSettings: true,
   includeSourceLinks: true,
   style: 'explainer',
   consentGiven: false,
@@ -145,8 +148,9 @@ export function migrateSettings(raw: unknown): LLMSettings {
     maxOutputTokens: numberValue(
       raw.maxOutputTokens,
       DEFAULT_LLM_SETTINGS.maxOutputTokens,
-      1,
+      1_000,
       200_000,
+      1_000,
     ),
     targetWordCount: numberValue(
       raw.targetWordCount,
@@ -154,6 +158,7 @@ export function migrateSettings(raw: unknown): LLMSettings {
       50,
       20_000,
     ),
+    autoSettings: booleanValue(raw.autoSettings, DEFAULT_LLM_SETTINGS.autoSettings),
     includeSourceLinks: booleanValue(
       raw.includeSourceLinks,
       DEFAULT_LLM_SETTINGS.includeSourceLinks,
