@@ -8,11 +8,14 @@ import {
   isGenerateRequest,
   isOpenSettingsRequest,
   isOpenUrlRequest,
+  isPreviewRequest,
   isStatusRequest,
   isTestConnectionRequest,
   OPEN_OVERLAY_MESSAGE,
 } from '@/lib/messaging';
-import { migrateSettings, publicSettings, readSettings } from '@/lib/storage';
+import { buildThreadPreview } from '@/lib/preview';
+import { migrateSettings, publicSettings, readSettings, requiresApiKey } from '@/lib/storage';
+import { PromptBudgetError } from '@/pipeline';
 import { testConnection } from '@/pipeline/llm/openai';
 
 async function requestOverlay(tabId: number | undefined): Promise<void> {
@@ -139,6 +142,48 @@ export default defineBackground(() => {
           sendResponse({ ok: false, error: errorMessage(error, 'Could not open the link.') });
         },
       );
+      return true;
+    }
+
+    if (isPreviewRequest(message)) {
+      void (async () => {
+        try {
+          const settings = await readSettings();
+          if (!settings.consentGiven) {
+            sendResponse({
+              ok: false,
+              code: 'CONSENT_REQUIRED',
+              message:
+                'Confirm that thread content may be sent to your LLM provider before generating.',
+            });
+            return;
+          }
+          if (!settings.baseUrl.trim() || !settings.model.trim()) {
+            sendResponse({
+              ok: false,
+              code: 'INVALID_SETTINGS',
+              message: 'The provider settings are incomplete.',
+            });
+            return;
+          }
+          if (requiresApiKey(settings) && !settings.apiKey.trim()) {
+            sendResponse({
+              ok: false,
+              code: 'NO_API_KEY',
+              message: 'Configure an API key in ReadIt settings to continue.',
+            });
+            return;
+          }
+
+          sendResponse({ ok: true, preview: buildThreadPreview(message.thread, settings) });
+        } catch (error) {
+          sendResponse({
+            ok: false,
+            code: error instanceof PromptBudgetError ? 'CONTEXT_TOO_LONG' : 'PREVIEW_ERROR',
+            message: errorMessage(error, 'Could not prepare this thread.'),
+          });
+        }
+      })();
       return true;
     }
 

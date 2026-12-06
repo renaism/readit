@@ -18,10 +18,14 @@ import {
   OPEN_URL_MESSAGE,
   type OpenSettingsRequest,
   type OpenUrlRequest,
+  PREVIEW_MESSAGE,
+  type PreviewRequest,
+  type PreviewResponse,
   type PublicLLMSettings,
   STATUS_MESSAGE,
   type StatusResponse,
 } from '@/lib/messaging';
+import type { ThreadPreview } from '@/lib/preview';
 import { readTheme, resolveTheme, saveTheme, type ThemePreference } from '@/lib/theme';
 import type { SelectionStats } from '@/pipeline';
 import { generationErrorFromUnknown } from '@/ui/errors';
@@ -135,6 +139,7 @@ export default defineContentScript({
 
     let overlayState: OverlayState = INITIAL_OVERLAY_STATE;
     let thread: NormalizedThread | undefined;
+    let preview: ThreadPreview | null = null;
     let settings: PublicLLMSettings | null = null;
     let setupReason: SetupReason | null = null;
     let selectionStats: SelectionStats | undefined;
@@ -225,6 +230,7 @@ export default defineContentScript({
         onRetry: retry,
         onOpenSettings: openSettings,
         onOpenSource: openSource,
+        onConfirmGenerate: confirmGenerate,
       });
     };
 
@@ -311,6 +317,51 @@ export default defineContentScript({
       }
     };
 
+    const requestPreview = async (current: NormalizedThread) => {
+      if (!ui) {
+        return;
+      }
+
+      overlayState = { state: 'selecting' };
+      render();
+
+      let response: PreviewResponse;
+      try {
+        const request: PreviewRequest = { type: PREVIEW_MESSAGE, thread: current };
+        response = (await browser.runtime.sendMessage(request)) as PreviewResponse;
+      } catch (error) {
+        if (!ui) {
+          return;
+        }
+        overlayState = {
+          state: 'error',
+          code: 'PREVIEW_ERROR',
+          message: statusErrorMessage(error),
+        };
+        render();
+        return;
+      }
+
+      if (!ui) {
+        return;
+      }
+
+      if (response?.ok !== true) {
+        const failure = response as Extract<PreviewResponse, { ok: false }> | undefined;
+        overlayState = {
+          state: 'error',
+          code: failure?.code ?? 'PREVIEW_ERROR',
+          message: failure?.message ?? '',
+        };
+        render();
+        return;
+      }
+
+      preview = response.preview;
+      overlayState = { state: 'preview', preview: response.preview };
+      render();
+    };
+
     const startGeneration = () => {
       if (!thread || !ui) {
         return;
@@ -353,6 +404,12 @@ export default defineContentScript({
       }
     };
 
+    function confirmGenerate() {
+      if (preview && thread) {
+        startGeneration();
+      }
+    }
+
     const beginFlow = async (url: URL, adapter: SiteAdapter) => {
       if (!ui) {
         return;
@@ -360,6 +417,7 @@ export default defineContentScript({
 
       setupReason = null;
       thread = undefined;
+      preview = null;
       selectionStats = undefined;
       rateLimitRetries = 0;
       clearRateLimitRetry();
@@ -418,9 +476,8 @@ export default defineContentScript({
         }
 
         thread = adapter.normalize(raw, url);
-        overlayState = { state: 'selecting' };
-        render();
-        startGeneration();
+        preview = null;
+        await requestPreview(thread);
       } catch (error) {
         if (controller.signal.aborted || !ui) {
           return;
@@ -442,7 +499,11 @@ export default defineContentScript({
       rateLimitRetries = 0;
       clearRateLimitRetry();
       if (thread) {
-        startGeneration();
+        if (preview) {
+          startGeneration();
+        } else {
+          void requestPreview(thread);
+        }
         return;
       }
 
@@ -482,6 +543,7 @@ export default defineContentScript({
 
       overlayState = INITIAL_OVERLAY_STATE;
       thread = undefined;
+      preview = null;
       settings = null;
       setupReason = null;
       selectionStats = undefined;

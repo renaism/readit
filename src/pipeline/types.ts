@@ -93,6 +93,8 @@ export interface PrepareContextResult {
   messages: ChatMessage[];
   warnings: string[];
   stats: SelectionStats;
+  /** Selected comments in tree order, after any final budget trimming. */
+  selected: PostNode[];
   /** Thread with its root post capped to the baseline budget. */
   thread: NormalizedThread;
 }

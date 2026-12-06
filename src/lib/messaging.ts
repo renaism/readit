@@ -1,5 +1,6 @@
 import type { NormalizedThread } from '@/adapters/types';
 import type { SelectionStats } from '@/pipeline/types';
+import type { ThreadPreview } from './preview';
 import type { LLMSettings } from './storage';
 
 /** Messages sent from the background page to the content script. */
@@ -9,6 +10,8 @@ export const OPEN_SETTINGS_MESSAGE = 'readit:open-settings' as const;
 export const OPEN_URL_MESSAGE = 'readit:open-url' as const;
 /** Question from the content script: may I generate, and with which model? */
 export const STATUS_MESSAGE = 'readit:status' as const;
+/** Prepare the thread and return counts without calling the LLM. */
+export const PREVIEW_MESSAGE = 'readit:preview' as const;
 /** Long-lived port used to stream generation deltas from background → content. */
 export const GENERATION_PORT_NAME = 'readit:generation' as const;
 export const GENERATE_MESSAGE = 'readit:generate' as const;
@@ -31,6 +34,15 @@ export interface OpenUrlRequest {
 export interface StatusRequest {
   type: typeof STATUS_MESSAGE;
 }
+
+export interface PreviewRequest {
+  type: typeof PREVIEW_MESSAGE;
+  thread: NormalizedThread;
+}
+
+export type PreviewResponse =
+  | { ok: true; preview: ThreadPreview }
+  | { ok: false; code: string; message: string };
 
 export type BackgroundMessage = OpenOverlayMessage;
 
@@ -66,6 +78,10 @@ export function isOpenUrlRequest(value: unknown): value is OpenUrlRequest {
 
 export function isStatusRequest(value: unknown): value is StatusRequest {
   return isRecord(value) && value.type === STATUS_MESSAGE;
+}
+
+export function isPreviewRequest(value: unknown): value is PreviewRequest {
+  return isRecord(value) && value.type === PREVIEW_MESSAGE && isNormalizedThread(value.thread);
 }
 
 /** Settings safe to hand to a content script: no API key. */

@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type { NormalizedThread } from '@/adapters/types';
 import type { PublicLLMSettings } from '@/lib/messaging';
+import type { ThreadPreview } from '@/lib/preview';
 import { formatUsage } from '@/lib/pricing';
 import { requiresApiKey } from '@/lib/storage';
 import { resolveTheme, type ThemePreference } from '@/lib/theme';
@@ -34,6 +35,7 @@ export interface OverlayProps {
   onRetry: () => void;
   onOpenSettings: () => void;
   onOpenSource: () => void;
+  onConfirmGenerate: () => void;
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -148,6 +150,50 @@ function SetupCard({
   );
 }
 
+function PreviewCard({ preview, onGenerate }: { preview: ThreadPreview; onGenerate: () => void }) {
+  const metrics = [
+    { label: 'Comments read', value: preview.totalComments },
+    { label: 'Included comments', value: preview.includedComments },
+    { label: 'Input tokens', value: preview.promptTokens },
+    { label: 'Source words', value: preview.sourceWords },
+  ];
+
+  return (
+    <section className={styles.previewCard} aria-labelledby="readit-preview-title">
+      <span className={styles.setupIcon} aria-hidden="true">
+        ✦
+      </span>
+      <h2 id="readit-preview-title" className={styles.setupTitle}>
+        Ready to generate
+      </h2>
+      <p className={styles.setupBody}>
+        Nothing has been sent to the model yet. Review what will be included, then confirm.
+      </p>
+
+      <dl className={styles.previewStats}>
+        {metrics.map((metric) => (
+          <div key={metric.label} className={styles.previewStat}>
+            <dt className={styles.previewStatLabel}>{metric.label}</dt>
+            <dd className={styles.previewStatValue}>{metric.value.toLocaleString()}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {preview.warnings.length > 0 ? (
+        <ul className={styles.previewWarnings}>
+          {preview.warnings.map((warning) => (
+            <li key={warning}>{warning}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      <button type="button" className={styles.primaryButton} onClick={onGenerate}>
+        Generate article
+      </button>
+    </section>
+  );
+}
+
 function ErrorPanel({
   code,
   message,
@@ -192,6 +238,7 @@ export function Overlay({
   onRetry,
   onOpenSettings,
   onOpenSource,
+  onConfirmGenerate,
 }: OverlayProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -368,6 +415,8 @@ export function Overlay({
           />
         );
       }
+      case 'preview':
+        return <PreviewCard preview={state.preview} onGenerate={onConfirmGenerate} />;
       case 'generating':
         return (
           <p className={styles.generatingLabel} aria-live="polite">

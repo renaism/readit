@@ -56,14 +56,14 @@ export const defaultGenerationDependencies: GenerationDependencies = {
   prepare: prepareContext,
 };
 
-function budgetFromSettings(settings: LLMSettings): TokenBudget {
+export function budgetFromSettings(settings: LLMSettings): TokenBudget {
   return {
     ...DEFAULT_TOKEN_BUDGET,
     maxInput: settings.maxInputTokens,
   };
 }
 
-function promptOptionsFromSettings(settings: LLMSettings): PrepareContextOptions {
+export function promptOptionsFromSettings(settings: LLMSettings): PrepareContextOptions {
   return {
     modelHint: settings.model,
     prompt: {

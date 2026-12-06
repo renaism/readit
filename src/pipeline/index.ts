@@ -106,6 +106,7 @@ export function prepareContext(
     messages: fitted.messages,
     warnings: [...warnings],
     stats,
+    selected: fitted.selected,
     thread: workingThread,
   };
 }

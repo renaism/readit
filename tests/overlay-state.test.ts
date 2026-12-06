@@ -11,6 +11,16 @@ describe('overlayReducer', () => {
     state = overlayReducer(state, { type: 'selecting' });
     expect(state).toEqual({ state: 'selecting' });
 
+    const preview = {
+      totalComments: 10,
+      includedComments: 6,
+      promptTokens: 1200,
+      sourceWords: 900,
+      warnings: [],
+    };
+    state = overlayReducer(state, { type: 'preview', preview });
+    expect(state).toEqual({ state: 'preview', preview });
+
     state = overlayReducer(state, { type: 'generating' });
     state = overlayReducer(state, { type: 'delta', text: 'Hello' });
     state = overlayReducer(state, { type: 'delta', text: ' world' });

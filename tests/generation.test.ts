@@ -103,6 +103,7 @@ function dependencies(overrides: Partial<GenerationDependencies> = {}): Generati
         selectedCount: 0,
         droppedPercent: 0,
       },
+      selected: [],
       thread,
     })),
     ...overrides,

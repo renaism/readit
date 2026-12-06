@@ -10,6 +10,7 @@
   --readit-code-bg: rgb(107 114 128 / 10%);
   --readit-danger: #b91c1c;
   --readit-danger-bg: rgb(185 28 28 / 9%);
+  --readit-warning: #92400e;
   --readit-success: #15803d;
 
   position: fixed;
@@ -42,6 +43,7 @@
   --readit-code-bg: rgb(156 163 175 / 14%);
   --readit-danger: #fca5a5;
   --readit-danger-bg: rgb(248 113 113 / 14%);
+  --readit-warning: #fbbf24;
   --readit-success: #86efac;
 
   color-scheme: dark;
@@ -60,6 +62,7 @@
     --readit-code-bg: rgb(156 163 175 / 14%);
     --readit-danger: #fca5a5;
     --readit-danger-bg: rgb(248 113 113 / 14%);
+    --readit-warning: #fbbf24;
     --readit-success: #86efac;
 
     color-scheme: dark;
@@ -554,6 +557,57 @@ a.sourceLink:focus-visible {
   justify-content: center;
   gap: 0.6rem;
   margin-top: 0.4rem;
+}
+
+.previewCard {
+  display: flex;
+  max-width: 34rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem auto;
+  text-align: center;
+}
+
+.previewStats {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.previewStat {
+  padding: 0.8rem 0.9rem;
+  background: var(--readit-hover);
+  border: 1px solid var(--readit-border);
+  border-radius: 10px;
+}
+
+.previewStatLabel {
+  margin: 0;
+  color: var(--readit-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.previewStatValue {
+  margin: 0.2rem 0 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.previewWarnings {
+  width: 100%;
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--readit-warning);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: left;
 }
 
 .errorPanel {

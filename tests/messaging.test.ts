@@ -3,8 +3,10 @@ import {
   isAllowedExternalUrl,
   isOpenSettingsRequest,
   isOpenUrlRequest,
+  isPreviewRequest,
   OPEN_SETTINGS_MESSAGE,
   OPEN_URL_MESSAGE,
+  PREVIEW_MESSAGE,
 } from '@/lib/messaging';
 
 describe('content-to-background messages', () => {
@@ -36,5 +38,17 @@ describe('content-to-background messages', () => {
 
   it('rejects overlong URLs', () => {
     expect(isAllowedExternalUrl(`https://reddit.com/${'a'.repeat(2048)}`)).toBe(false);
+  });
+
+  it('accepts preview requests only with a normalized thread', () => {
+    const thread = {
+      source: { site: 'reddit', url: 'https://reddit.com/r/test/comments/a', title: 'Test' },
+      root: { id: 'root', depth: 0, bodyMarkdown: 'Body' },
+      comments: [],
+    };
+
+    expect(isPreviewRequest({ type: PREVIEW_MESSAGE, thread })).toBe(true);
+    expect(isPreviewRequest({ type: PREVIEW_MESSAGE })).toBe(false);
+    expect(isPreviewRequest({ type: PREVIEW_MESSAGE, thread: { source: {} } })).toBe(false);
   });
 });

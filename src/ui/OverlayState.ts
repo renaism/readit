@@ -1,4 +1,5 @@
 import type { GenerationUsage } from '@/lib/messaging';
+import type { ThreadPreview } from '@/lib/preview';
 
 /** Token usage shown in the overlay footer. */
 export type UsageInfo = GenerationUsage;
@@ -11,6 +12,7 @@ export type OverlayState =
   | { state: 'idle' }
   | { state: 'fetching' }
   | { state: 'selecting' }
+  | { state: 'preview'; preview: ThreadPreview }
   | { state: 'generating'; accumulated: string }
   | { state: 'done'; markdown: string; usage?: UsageInfo }
   | { state: 'error'; code: string; message: string };
@@ -19,6 +21,7 @@ export type OverlayAction =
   | { type: 'idle' }
   | { type: 'fetching' }
   | { type: 'selecting' }
+  | { type: 'preview'; preview: ThreadPreview }
   | { type: 'generating'; accumulated?: string }
   | { type: 'delta'; text: string }
   | { type: 'done'; markdown: string; usage?: UsageInfo }
@@ -38,6 +41,8 @@ export function overlayReducer(state: OverlayState, action: OverlayAction): Over
       return { state: 'fetching' };
     case 'selecting':
       return { state: 'selecting' };
+    case 'preview':
+      return { state: 'preview', preview: action.preview };
     case 'generating': {
       const accumulated = action.accumulated ?? '';
       return { state: 'generating', accumulated };

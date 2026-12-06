@@ -20,6 +20,7 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
   INVALID_SETTINGS: 'The provider settings are incomplete. Check them and try again.',
   CANCELLED: 'Generation was cancelled.',
   FETCH_ERROR: 'Could not fetch this thread from Reddit. Try again in a moment.',
+  PREVIEW_ERROR: 'Could not prepare this thread. Try again in a moment.',
 };
 
 const SETTINGS_CODES = new Set([
