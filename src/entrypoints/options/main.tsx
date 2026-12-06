@@ -172,6 +172,14 @@ function OptionsApp() {
       return;
     }
 
+    if (!settings.consentGiven) {
+      setSaveState({
+        kind: 'error',
+        message: 'Confirm that thread content will be sent to your LLM provider before saving.',
+      });
+      return;
+    }
+
     if (firstSave && !window.confirm(SETTINGS_STORAGE_WARNING)) {
       return;
     }
